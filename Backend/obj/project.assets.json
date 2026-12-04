@@ -2267,11 +2267,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/candy/Projects/CSE470/Furrever/Backend/Backend.csproj",
+      "projectUniqueName": "/home/candy/Projects/CSE470/furrever/Backend/Backend.csproj",
       "projectName": "Backend",
-      "projectPath": "/home/candy/Projects/CSE470/Furrever/Backend/Backend.csproj",
+      "projectPath": "/home/candy/Projects/CSE470/furrever/Backend/Backend.csproj",
       "packagesPath": "/home/candy/.nuget/packages/",
-      "outputPath": "/home/candy/Projects/CSE470/Furrever/Backend/obj/",
+      "outputPath": "/home/candy/Projects/CSE470/furrever/Backend/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/candy/.nuget/NuGet/NuGet.Config"
@@ -2280,7 +2280,7 @@
         "net10.0"
       ],
       "sources": {
-        "/nix/store/9csld8pd0l9cdymws875d3k2a9jvm4dl-dotnet-sdk-10.0.400/share/dotnet/library-packs": {},
+        "/nix/store/lfpr6cdaykalpg36miqbmqzc2r43v5r0-dotnet-sdk-10.0.404/share/dotnet/library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -2345,7 +2345,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/nix/store/9csld8pd0l9cdymws875d3k2a9jvm4dl-dotnet-sdk-10.0.400/share/dotnet/sdk/10.0.400/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/nix/store/lfpr6cdaykalpg36miqbmqzc2r43v5r0-dotnet-sdk-10.0.404/share/dotnet/sdk/10.0.404/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
