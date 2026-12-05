@@ -30,7 +30,16 @@ public class AuthController : ControllerBase
         if (await _db.Users.AnyAsync(u => u.Email == email))
             return Conflict("Email already in use.");
 
-        var user = new User { Email = email, Name = req.Name.Trim() };
+        var user = new User
+        {
+            Email = email,
+            FirstName = req.FirstName.Trim(),
+            LastName = req.LastName.Trim(),
+            DateOfBirth = req.DateOfBirth!.Value,
+            City = req.City.Trim(),
+            State = req.State.Trim(),
+            Country = req.Country.Trim(),
+        };
         user.PasswordHash = _hasher.HashPassword(user, req.Password);
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
@@ -88,15 +97,29 @@ public class AuthController : ControllerBase
     }
 
     // What the frontend gets back. Never includes PasswordHash.
-    private static object ToResponse(User user) => new { user.Id, user.Email, user.Name };
+    private static object ToResponse(User user) => new { user.Id, user.Email, user.FirstName, user.LastName };
 }
 
 // The JSON the frontend sends. Invalid input gets an automatic 400 error.
 public record RegisterRequest(
     [Required, EmailAddress] string Email,
     [Required, MinLength(8)] string Password,
-    [Required] string Name);
+    [Required] string FirstName,
+    [Required] string LastName,
+    [Required, MinimumAge(13)] DateOnly? DateOfBirth,
+    [Required] string City,
+    [Required] string State,
+    [Required] string Country);
 
 public record LoginRequest(
     [Required] string Email,
     [Required] string Password);
+
+// rejects a birth date unless the person is at least this many years old, which
+// also rules out birth dates in the future, while a missing date is left to [Required]
+public class MinimumAgeAttribute(int years) : ValidationAttribute($"You must be at least {years} years old.")
+{
+    public override bool IsValid(object? value) =>
+        value is not DateOnly dateOfBirth ||
+        dateOfBirth <= DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-years);
+}
