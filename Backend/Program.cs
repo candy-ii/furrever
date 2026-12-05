@@ -1,5 +1,4 @@
 using Backend.Data;
-using Backend.Models;
 using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -39,19 +38,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 var app = builder.Build();
 
 // Apply any migrations that haven't run yet (creating the database first if
-// needed), then drop in two sample rows so the frontend has something to show.
+// needed).
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
-
-    if (!db.Pets.Any())
-    {
-        db.Pets.AddRange(
-            new Pet { Name = "Biscuit", Species = "Dog" },
-            new Pet { Name = "Miso", Species = "Cat" });
-        db.SaveChanges();
-    }
 }
 
 if (app.Environment.IsDevelopment())

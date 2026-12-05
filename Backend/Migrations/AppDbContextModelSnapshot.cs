@@ -23,7 +23,22 @@ namespace Backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Backend.Models.Pet", b =>
+            modelBuilder.Entity("AdoptionApplicants", b =>
+                {
+                    b.Property<int>("AdoptionApplicantsId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AdoptionListingId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("AdoptionApplicantsId", "AdoptionListingId");
+
+                    b.HasIndex("AdoptionListingId");
+
+                    b.ToTable("AdoptionApplicants");
+                });
+
+            modelBuilder.Entity("Backend.Models.Listing", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -31,17 +46,66 @@ namespace Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Age")
+                        .HasColumnType("text");
+
+                    b.Property<int>("AgeGroup")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Breed")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Species")
+                    b.Property<string>("Diet")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("character varying(21)");
+
+                    b.Property<string>("ExtraInfo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("OtherSpecies")
+                        .HasColumnType("text");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PetName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<List<string>>("PhotoUrls")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<int>("Sex")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Species")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Pets");
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Listings");
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("Listing");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("Backend.Models.User", b =>
@@ -111,6 +175,39 @@ namespace Backend.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Backend.Models.AdoptionListing", b =>
+                {
+                    b.HasBaseType("Backend.Models.Listing");
+
+                    b.HasDiscriminator().HasValue("AdoptionListing");
+                });
+
+            modelBuilder.Entity("AdoptionApplicants", b =>
+                {
+                    b.HasOne("Backend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("AdoptionApplicantsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.AdoptionListing", null)
+                        .WithMany()
+                        .HasForeignKey("AdoptionListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Backend.Models.Listing", b =>
+                {
+                    b.HasOne("Backend.Models.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
                 });
 #pragma warning restore 612, 618
         }
