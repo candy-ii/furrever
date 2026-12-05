@@ -1,1 +1,64 @@
-<p>edit-profile-form works!</p>
+<h2>Edit profile</h2>
+
+@if (notLoggedIn()) {
+  <p>Please <a routerLink="/login">log in</a> to edit your profile.</p>
+} @else if (form(); as f) {
+  <!-- section 1: profile info -->
+  <h3>Profile info</h3>
+  <form (ngSubmit)="saveInfo()">
+    <p>Email: <input name="email" type="email" [(ngModel)]="f.email" /></p>
+    <p>First name: <input name="firstName" [(ngModel)]="f.firstName" /></p>
+    <p>Last name: <input name="lastName" [(ngModel)]="f.lastName" /></p>
+    <p>Date of birth: <input name="dateOfBirth" type="date" [(ngModel)]="f.dateOfBirth" /></p>
+    <p>City: <input name="city" [(ngModel)]="f.city" /></p>
+    <p>State: <input name="state" [(ngModel)]="f.state" /></p>
+    <p>Country: <input name="country" [(ngModel)]="f.country" /></p>
+    <p>Address: <input name="address" [(ngModel)]="f.address" /></p>
+    <p>Profile picture URL: <input name="profilePictureUrl" [(ngModel)]="f.profilePictureUrl" /></p>
+    <p>Number of animals: <input name="numberOfAnimals" type="number" min="0" [(ngModel)]="f.numberOfAnimals" /></p>
+    <p>Animal types (comma separated): <input name="animalTypes" [(ngModel)]="animalTypesText" /></p>
+    <p><label><input name="lookingToAdopt" type="checkbox" [(ngModel)]="f.lookingToAdopt" /> Looking to adopt</label></p>
+    <p><label><input name="lookingToFoster" type="checkbox" [(ngModel)]="f.lookingToFoster" /> Looking to foster</label></p>
+    <p>
+      Who can see my profile:
+      <select name="visibility" [(ngModel)]="f.visibility">
+        <option value="AppliedListingsOnly">Applied listings only</option>
+        <option value="AllUsers">All users</option>
+      </select>
+    </p>
+    <p>Current password (only needed if you change your email): <input name="currentPassword" type="password" [(ngModel)]="f.currentPassword" /></p>
+    <button type="submit">Save</button>
+    <a [routerLink]="['/profile', myId]">Cancel</a>
+  </form>
+  @if (infoError()) {
+    <p class="error">{{ infoError() }}</p>
+  }
+
+  <!-- section 2: password -->
+  <h3>Change password</h3>
+  <form (ngSubmit)="changePassword()">
+    <p>Current password: <input name="currentPassword" type="password" [(ngModel)]="passwordForm.currentPassword" /></p>
+    <p>New password (8+ characters): <input name="newPassword" type="password" [(ngModel)]="passwordForm.newPassword" /></p>
+    <button type="submit">Change password</button>
+  </form>
+  @if (passwordMessage()) {
+    <p>{{ passwordMessage() }}</p>
+  }
+  @if (passwordError()) {
+    <p class="error">{{ passwordError() }}</p>
+  }
+
+  <!-- section 3: delete account -->
+  <h3>Delete account</h3>
+  <form (ngSubmit)="deleteAccount()">
+    <p>Current password: <input name="deletePassword" type="password" [(ngModel)]="deletePassword" /></p>
+    <button type="submit">Delete my account</button>
+  </form>
+  @if (deleteError()) {
+    <p class="error">{{ deleteError() }}</p>
+  }
+} @else if (infoError()) {
+  <p class="error">{{ infoError() }}</p>
+} @else {
+  <p>Loading...</p>
+}

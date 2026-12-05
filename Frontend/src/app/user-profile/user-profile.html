@@ -1,1 +1,58 @@
-<p>user-profile works!</p>
+@if (message()) {
+  <div class="box">
+    <p>
+      {{ message() }}
+      @if (loginNeeded()) {
+        <a routerLink="/login">Log in</a> to view.
+      }
+    </p>
+  </div>
+} @else if (ownProfile(); as p) {
+  <h2>My profile</h2>
+  <!-- "?? 'N/A'" shows N/A whenever a field is still empty (null) -->
+  <div class="box">
+    <p>
+      <b>Profile picture:</b>
+      @if (p.profilePictureUrl) {
+        <br /><img [src]="p.profilePictureUrl" alt="Profile picture" width="100" />
+      } @else {
+        N/A
+      }
+    </p>
+    <p><b>Name:</b> {{ p.firstName }} {{ p.lastName }}</p>
+    <p><b>Email:</b> {{ p.email }}</p>
+    <p><b>Date of birth:</b> {{ p.dateOfBirth }}</p>
+    <p><b>City:</b> {{ p.city }}</p>
+    <p><b>State:</b> {{ p.state }}</p>
+    <p><b>Country:</b> {{ p.country }}</p>
+    <p><b>Address:</b> {{ p.address ?? 'N/A' }}</p>
+    <p><b>Number of animals:</b> {{ p.numberOfAnimals ?? 'N/A' }}</p>
+    <p><b>Animal types:</b> {{ p.animalTypes.length ? p.animalTypes.join(', ') : 'N/A' }}</p>
+    <p><b>Looking to adopt:</b> {{ p.lookingToAdopt ? 'Yes' : 'No' }}</p>
+    <p><b>Looking to foster:</b> {{ p.lookingToFoster ? 'Yes' : 'No' }}</p>
+    <p><b>Profile visible to:</b> {{ p.visibility === 'AllUsers' ? 'All users' : 'Applied listings only' }}</p>
+  </div>
+
+  <p><a routerLink="/profile/edit">Edit profile</a></p>
+} @else if (publicProfile(); as p) {
+  <h2>{{ p.firstName }}'s profile</h2>
+  <div class="box">
+    <p>
+      <b>Profile picture:</b>
+      @if (p.profilePictureUrl) {
+        <br /><img [src]="p.profilePictureUrl" alt="Profile picture" width="100" />
+      } @else {
+        N/A
+      }
+    </p>
+    <p><b>Name:</b> {{ p.firstName }} {{ p.lastName }}</p>
+    <p><b>Age:</b> {{ p.age }}</p>
+    <p><b>Country:</b> {{ p.country }}</p>
+    <p><b>Number of animals:</b> {{ p.numberOfAnimals ?? 'N/A' }}</p>
+    <p><b>Animal types:</b> {{ p.animalTypes.length ? p.animalTypes.join(', ') : 'N/A' }}</p>
+    <p><b>Looking to adopt:</b> {{ p.lookingToAdopt ? 'Yes' : 'No' }}</p>
+    <p><b>Looking to foster:</b> {{ p.lookingToFoster ? 'Yes' : 'No' }}</p>
+  </div>
+} @else {
+  <p>Loading...</p>
+}

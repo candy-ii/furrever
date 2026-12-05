@@ -1,13 +1,18 @@
-<h1>Furrever</h1>
+<!-- the header, which shows on every page -->
+<header>
+  <h1><a routerLink="/">Furrever</a></h1>
 
-<!-- These rows come from Postgres, via the ASP.NET backend. -->
-<ul>
-  @for (pet of pets(); track pet.id) {
-    <li>{{ pet.name }} &mdash; {{ pet.species }}</li>
-  } @empty {
-    <li>No pets yet (is the backend running?)</li>
-  }
-</ul>
+  <div>
+    @if (authApi.currentUser(); as user) {
+      <a [routerLink]="['/profile', user.id]">Hi, {{ user.firstName }}</a> |
+      <button (click)="logout()">Log out</button>
+    } @else {
+      <a routerLink="/login">Log in</a> |
+      <a routerLink="/signup">Sign up</a>
+    }
+  </div>
+</header>
+<hr />
 
 <!-- Pages registered in app.routes.ts will render here. -->
 <router-outlet />

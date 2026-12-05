@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Models;
@@ -29,6 +30,7 @@ public class User
 }
 
 // FR15
+[JsonConverter(typeof(JsonStringEnumConverter))] // sent and received as "AllUsers" instead of 1, which is easier to read
 public enum ProfileVisibility
 {
     AppliedListingsOnly,

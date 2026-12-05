@@ -1,0 +1,6 @@
+/* puts the logo on the left and the log in / profile links on the right */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

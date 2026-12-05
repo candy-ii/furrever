@@ -1,20 +1,23 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { PetApi } from './pet-api';
-import { Pet } from './pet';
+import { Component, OnInit, inject } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { AuthApi } from './auth-api';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App implements OnInit {
-  private readonly petApi = inject(PetApi);
-
-  protected readonly pets = signal<Pet[]>([]);
+  // protected rather than private, so that app.html can read authApi.currentUser()
+  protected readonly authApi = inject(AuthApi);
+  private readonly router = inject(Router);
 
   ngOnInit() {
-    this.petApi.getPets().subscribe((pets) => this.pets.set(pets));
+    this.authApi.loadCurrentUser();
+  }
+
+  logout() {
+    this.authApi.logout().subscribe(() => this.router.navigate(['/']));
   }
 }

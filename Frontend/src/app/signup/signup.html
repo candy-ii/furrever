@@ -1,0 +1,19 @@
+<h2>Sign up</h2>
+
+<form (ngSubmit)="submit()">
+  <p>Email: <input name="email" type="email" [(ngModel)]="form.email" /></p>
+  <p>Password (8+ characters): <input name="password" type="password" [(ngModel)]="form.password" /></p>
+  <p>First name: <input name="firstName" [(ngModel)]="form.firstName" /></p>
+  <p>Last name: <input name="lastName" [(ngModel)]="form.lastName" /></p>
+  <p>Date of birth: <input name="dateOfBirth" type="date" [(ngModel)]="form.dateOfBirth" /></p>
+  <p>City: <input name="city" [(ngModel)]="form.city" /></p>
+  <p>State: <input name="state" [(ngModel)]="form.state" /></p>
+  <p>Country: <input name="country" [(ngModel)]="form.country" /></p>
+  <button type="submit">Sign up</button>
+</form>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<p>Already have an account? <a routerLink="/login">Log in</a></p>

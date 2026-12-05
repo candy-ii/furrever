@@ -34,6 +34,22 @@ public class ProfileController : ControllerBase
         return Ok(ToResponse(user));
     }
 
+    // get /api/profile/{id}, which gives the owner their full profile, gives other logged-in users
+    // a reduced profile when it is public, and refuses with a 403 when it is private, while logged-out
+    // visitors never reach this because [Authorize] answers them with a 401 first
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var viewer = await CurrentUser();
+        if (viewer == null) return Unauthorized();
+        if (viewer.Id == id) return Ok(ToResponse(viewer));
+
+        var user = await _db.Users.FindAsync(id);
+        if (user == null) return NotFound("Profile not found.");
+        if (user.Visibility != ProfileVisibility.AllUsers) return StatusCode(403, "This profile is private.");
+        return Ok(ToPublicResponse(user));
+    }
+
     // put /api/profile
     [HttpPut]
     public async Task<IActionResult> Update(UpdateProfileRequest req)
@@ -65,6 +81,7 @@ public class ProfileController : ControllerBase
         user.AnimalTypes = req.AnimalTypes ?? new();
         user.LookingToAdopt = req.LookingToAdopt;
         user.LookingToFoster = req.LookingToFoster;
+        user.Visibility = req.Visibility!.Value;
 
         await _db.SaveChangesAsync();
         return Ok(ToResponse(user));
@@ -121,7 +138,26 @@ public class ProfileController : ControllerBase
         user.Id, user.Email, user.FirstName, user.LastName, user.DateOfBirth,
         user.City, user.State, user.Country, user.Address, user.ProfilePictureUrl,
         user.NumberOfAnimals, user.AnimalTypes, user.LookingToAdopt, user.LookingToFoster,
+        user.Visibility,
     };
+
+    // what other users see on a public profile, which leaves out the email, the birth date, the city,
+    // the state and the address, and sends the age instead so that the birth date never leaves the server
+    private static object ToPublicResponse(User user) => new
+    {
+        user.Id, user.FirstName, user.LastName, Age = AgeOf(user.DateOfBirth),
+        user.Country, user.ProfilePictureUrl, user.NumberOfAnimals, user.AnimalTypes,
+        user.LookingToAdopt, user.LookingToFoster,
+    };
+
+    // counts full years, taking one off when this year's birthday hasn't happened yet
+    private static int AgeOf(DateOnly dateOfBirth)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var age = today.Year - dateOfBirth.Year;
+        if (dateOfBirth > today.AddYears(-age)) age--;
+        return age;
+    }
 }
 
 // the json the frontend sends, where invalid input gets an automatic 400 error
@@ -139,6 +175,7 @@ public record UpdateProfileRequest(
     List<string>? AnimalTypes,
     bool LookingToAdopt,
     bool LookingToFoster,
+    [Required] ProfileVisibility? Visibility,
     string? CurrentPassword);   // only needed when the email changes
 
 public record ChangePasswordRequest(
