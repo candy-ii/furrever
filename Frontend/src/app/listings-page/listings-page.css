@@ -1,0 +1,50 @@
+/* three equal columns of cards, which drops to one column on phones below */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 1000px;
+  margin: 16px auto;
+  padding: 0 16px;
+}
+
+/* a 4:5 card makes its top 80% exactly square, which is where the photo goes */
+.card {
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* object-fit crops the photo to fill its box instead of stretching it */
+.photo {
+  height: 80%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.info {
+  height: 20%;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-weight: bold;
+}
+
+.note {
+  text-align: center;
+}
+
+/* needs a height, since an empty div with no height can't come into view */
+.marker {
+  height: 1px;
+}
+
+/* the 600px here has to match the one in listings-page.ts, which picks the batch size */
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

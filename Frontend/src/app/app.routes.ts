@@ -3,6 +3,7 @@ import { Login } from './login/login';
 import { Signup } from './signup/signup';
 import { UserProfile } from './user-profile/user-profile';
 import { EditProfileForm } from './edit-profile-form/edit-profile-form';
+import { ListingsPage } from './listings-page/listings-page';
 
 // each entry says which page is shown inside <router-outlet /> for which url
 export const routes: Routes = [
@@ -14,4 +15,5 @@ export const routes: Routes = [
   // and would otherwise treat "edit" as an id
   { path: 'profile/edit', component: EditProfileForm },
   { path: 'profile/:id', component: UserProfile },
+  { path: 'listings', component: ListingsPage },
 ];

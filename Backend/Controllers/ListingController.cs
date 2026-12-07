@@ -18,11 +18,15 @@ public class ListingController : ControllerBase
 
     public ListingController(AppDbContext db) => _db = db;
 
-    // get /api/listing, which returns every kind of listing with the newest first
+    // get /api/listing?skip=0&take=6, which returns one batch with the newest first, where skip is how many the page already shows
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll(int skip = 0, int take = 6)
     {
-        var listings = await _db.Listings.OrderByDescending(l => l.CreatedAt).ToListAsync();
+        var listings = await _db.Listings
+            .OrderByDescending(l => l.CreatedAt)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync();
         return Ok(listings.Select(ToResponse));
     }
 
@@ -35,16 +39,22 @@ public class ListingController : ControllerBase
         return Ok(ToResponse(listing));
     }
 
-    // post /api/listing/adoption, where the logged-in user becomes the owner
+    // post /api/listing, where the logged-in user becomes the owner and Kind picks which kind of listing is made
     [Authorize]
-    [HttpPost("adoption")]
-    public async Task<IActionResult> CreateAdoption(AdoptionListingRequest req)
+    [HttpPost]
+    public async Task<IActionResult> Create(ListingRequest req)
     {
         var userId = CurrentUserId();
         if (!await _db.Users.AnyAsync(u => u.Id == userId))
             return Unauthorized();   // happens if the account was deleted after logging in
 
-        var listing = new AdoptionListing { OwnerId = userId };
+        Listing? listing = req.Kind switch
+        {
+            "Adoption" => new AdoptionListing { OwnerId = userId },
+            _ => null,
+        };
+        if (listing == null) return BadRequest("Unknown listing kind.");
+
         var error = CopyDetails(listing, req);
         if (error != null) return BadRequest(error);
 
@@ -53,12 +63,12 @@ public class ListingController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = listing.Id }, ToResponse(listing));
     }
 
-    // put /api/listing/adoption/{id}
+    // put /api/listing/{id}, where Kind is ignored since a listing can't change its kind
     [Authorize]
-    [HttpPut("adoption/{id:int}")]
-    public async Task<IActionResult> UpdateAdoption(int id, AdoptionListingRequest req)
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, ListingRequest req)
     {
-        var listing = await _db.Listings.OfType<AdoptionListing>().FirstOrDefaultAsync(l => l.Id == id);
+        var listing = await _db.Listings.FindAsync(id);
         if (listing == null) return NotFound("Listing not found.");
         if (listing.OwnerId != CurrentUserId())
             return StatusCode(403, "Only the listing's owner can change it.");
@@ -92,7 +102,7 @@ public class ListingController : ControllerBase
 
     // copies the pet details shared by every kind of listing from the request onto the listing,
     // returning an error message when something the [Required] checks can't catch is wrong
-    private static string? CopyDetails(Listing listing, AdoptionListingRequest req)
+    private static string? CopyDetails(Listing listing, ListingRequest req)
     {
         if (req.Species == Species.Other && string.IsNullOrWhiteSpace(req.OtherSpecies))
             return "Please write the species when choosing Other.";
@@ -134,7 +144,8 @@ public class ListingController : ControllerBase
 }
 
 // the json the frontend sends, where invalid input gets an automatic 400 error
-public record AdoptionListingRequest(
+public record ListingRequest(
+    [Required] string Kind,   // "Adoption" for now, which decides the kind of listing created
     [Required] string PetName,
     [Required] Species? Species,
     string? OtherSpecies,   // required only when Species is Other, which CopyDetails checks

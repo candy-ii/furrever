@@ -1,1 +1,19 @@
-<p>listings-page works!</p>
+<div class="grid">
+  @for (listing of listings(); track listing.id) {
+    <!-- each card is the first photo on top and a strip with the pet's name below it -->
+    <div class="card">
+      <img class="photo" [src]="listing.photoUrls[0]" [alt]="listing.petName" />
+      <div class="info">{{ listing.petName }}</div>
+    </div>
+  }
+</div>
+
+@if (done() && listings().length === 0) {
+  <p class="note">No pets are looking for a home right now.</p>
+}
+@if (message()) {
+  <p class="note">{{ message() }}</p>
+}
+
+<!-- the marker that loads the next batch when scrolled into view, see listings-page.ts -->
+<div #marker class="marker"></div>

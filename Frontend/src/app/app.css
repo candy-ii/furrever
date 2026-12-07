@@ -1,6 +1,39 @@
-/* puts the logo on the left and the log in / profile links on the right */
+/* puts the logo in the middle and the log in / profile links on the right */
 header {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+}
+
+header h1 {
+  grid-column: 2;
+  font-size: 3rem;
+}
+
+header div {
+  justify-self: end;
+}
+
+/* centers the row of links under the header's line */
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* stacks the logo and links on phones, using the same 600px as the listings page */
+@media (max-width: 600px) {
+  header {
+    grid-template-columns: 1fr;
+  }
+
+  header h1 {
+    grid-column: 1;
+    justify-self: center;
+    margin-bottom: 8px;
+  }
+
+  header div {
+    justify-self: center;
+  }
 }
