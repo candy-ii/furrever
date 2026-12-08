@@ -1,0 +1,142 @@
+@if (thread(); as t) {
+  <div class="thread-page">
+    <a routerLink="/forum" class="back-link">← Back to Forum</a>
+
+    @if (statusBanner()) {
+      <div class="status-banner">{{ statusBanner() }}</div>
+    }
+
+    <!-- Main Thread Card (FR10) -->
+    <article class="thread-box">
+      <div class="thread-meta-row">
+        <span class="badge">{{ t.category }}</span>
+        <span class="meta">
+          By <strong>{{ t.authorName }}</strong> &middot; {{ t.createdAt | date: 'medium' }}
+        </span>
+      </div>
+
+      <h1>{{ t.title }}</h1>
+      <p class="thread-content">{{ t.content }}</p>
+
+      <div class="action-row">
+        <button
+          type="button"
+          class="btn btn-report"
+          (click)="openReport('Thread', t.id, t.title)"
+        >
+          🚩 Report Thread
+        </button>
+
+        @if (canManage(t.authorName)) {
+          <div class="owner-actions">
+            <a [routerLink]="['/forum/edit', t.id]" class="btn btn-edit">✏️ Edit</a>
+            <button type="button" class="btn btn-delete" (click)="deleteThread()">🗑️ Delete</button>
+          </div>
+        }
+      </div>
+    </article>
+
+    <!-- Replies Section (FR11) -->
+    <section class="replies-section">
+      <h2>Replies ({{ t.replies?.length ?? 0 }})</h2>
+
+      @for (reply of t.replies ?? []; track reply.id) {
+        <div class="reply-card">
+          <div class="reply-header">
+            <span>
+              <strong>{{ reply.authorName }}</strong>
+              <span class="reply-date"> &middot; {{ reply.createdAt | date: 'short' }}</span>
+            </span>
+            <div class="reply-buttons">
+              <button
+                type="button"
+                class="btn-link"
+                (click)="openReport('Reply', reply.id, 'Reply by ' + reply.authorName)"
+              >
+                🚩 Report
+              </button>
+              @if (canManage(reply.authorName)) {
+                <button type="button" class="btn-link" (click)="startEditReply(reply)">Edit</button>
+                <button type="button" class="btn-link danger" (click)="deleteReply(reply.id)">
+                  Delete
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (editingReplyId() === reply.id) {
+            <div class="edit-reply-box">
+              <textarea [(ngModel)]="editingReplyText" rows="3"></textarea>
+              <div class="edit-reply-actions">
+                <button type="button" class="btn btn-primary" (click)="saveReplyEdit(reply.id)">
+                  Save
+                </button>
+                <button type="button" class="btn btn-cancel" (click)="cancelEditReply()">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          } @else {
+            <p class="reply-body">{{ reply.content }}</p>
+          }
+        </div>
+      } @empty {
+        <p class="empty-replies">No replies yet. Be the first to respond!</p>
+      }
+
+      <!-- Reply Form (FR11) -->
+      <form (ngSubmit)="submitReply()" class="reply-form">
+        <h3>Write a Reply</h3>
+        <p class="replying-as">Replying as <strong>{{ session.currentUser() }}</strong></p>
+        <textarea
+          [(ngModel)]="replyContent"
+          name="replyContent"
+          rows="4"
+          placeholder="Share your thoughts or advice…"
+          required
+        ></textarea>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="submittingReply() || !replyContent.trim()"
+        >
+          {{ submittingReply() ? 'Posting…' : 'Post Reply' }}
+        </button>
+      </form>
+    </section>
+
+    <!-- Report Form Modal (FR10 & FR11) -->
+    @if (reportTarget(); as target) {
+      <div class="modal-backdrop" (click)="closeReport()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          <h3>Report {{ target.type }}</h3>
+          <p class="modal-sub">Reporting: <strong>{{ target.label }}</strong></p>
+
+          <form (ngSubmit)="submitReport()">
+            <label for="reason">Why are you reporting this?</label>
+            <textarea
+              id="reason"
+              [(ngModel)]="reportReason"
+              name="reason"
+              rows="4"
+              placeholder="Spam, harassment, inappropriate content…"
+              required
+            ></textarea>
+            <div class="modal-actions">
+              <button
+                type="submit"
+                class="btn btn-delete"
+                [disabled]="submittingReport() || !reportReason.trim()"
+              >
+                {{ submittingReport() ? 'Submitting…' : 'Submit Report to Admin' }}
+              </button>
+              <button type="button" class="btn btn-cancel" (click)="closeReport()">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <p class="loading">Loading thread…</p>
+}

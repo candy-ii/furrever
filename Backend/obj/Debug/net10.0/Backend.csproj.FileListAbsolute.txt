@@ -248,3 +248,4 @@ D:\BRACU\cse470\furrever-main\Backend\obj\Debug\net10.0\refint\Backend.dll
 D:\BRACU\cse470\furrever-main\Backend\obj\Debug\net10.0\Backend.pdb
 D:\BRACU\cse470\furrever-main\Backend\obj\Debug\net10.0\Backend.genruntimeconfig.cache
 D:\BRACU\cse470\furrever-main\Backend\obj\Debug\net10.0\ref\Backend.dll
+D:\BRACU\cse470\furrever-main\Backend\obj\Debug\net10.0\Backend.sourcelink.json

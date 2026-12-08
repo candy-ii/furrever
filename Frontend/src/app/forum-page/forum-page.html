@@ -1,0 +1,49 @@
+<div class="forum-page">
+  <div class="forum-header">
+    <div>
+      <h1>Community Forum</h1>
+      <p class="subtitle">Ask questions, share pet care advice, and discuss adoption</p>
+    </div>
+    <a routerLink="/forum/new" class="btn btn-primary">+ New Thread</a>
+  </div>
+
+  <div class="category-bar">
+    @for (cat of categories; track cat) {
+      <button
+        type="button"
+        class="cat-pill"
+        [class.active]="selectedCategory() === cat"
+        (click)="selectCategory(cat)"
+      >
+        {{ cat }}
+      </button>
+    }
+  </div>
+
+  <div class="thread-list">
+    @for (thread of filteredThreads(); track thread.id) {
+      <article class="thread-card">
+        <div class="thread-top">
+          <span class="badge">{{ thread.category }}</span>
+          <span class="meta">
+            Posted by <strong>{{ thread.authorName }}</strong> &middot;
+            {{ thread.createdAt | date: 'mediumDate' }}
+          </span>
+        </div>
+
+        <h2>
+          <a [routerLink]="['/forum', thread.id]">{{ thread.title }}</a>
+        </h2>
+
+        <p class="excerpt">{{ thread.excerpt }}</p>
+
+        <div class="thread-footer">
+          <span class="reply-count">💬 {{ thread.replyCount ?? 0 }} {{ (thread.replyCount ?? 0) === 1 ? 'reply' : 'replies' }}</span>
+          <a [routerLink]="['/forum', thread.id]" class="view-link">Open thread →</a>
+        </div>
+      </article>
+    } @empty {
+      <p class="empty">No threads in this category yet. Start a conversation!</p>
+    }
+  </div>
+</div>

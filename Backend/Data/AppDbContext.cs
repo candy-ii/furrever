@@ -11,4 +11,8 @@ public class AppDbContext : DbContext
     public DbSet<Pet> Pets => Set<Pet>();
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
     public DbSet<BlogReaction> BlogReactions => Set<BlogReaction>();
+    public DbSet<ForumThread> ForumThreads => Set<ForumThread>();
+    public DbSet<Reply> Replies => Set<Reply>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 }

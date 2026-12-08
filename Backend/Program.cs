@@ -55,6 +55,41 @@ using (var scope = app.Services.CreateScope())
         });
         db.SaveChanges();
     }
+
+    // Seed sample forum threads so the forum page isn't empty on first run.
+    if (!db.ForumThreads.Any())
+    {
+        var thread1 = new ForumThread
+        {
+            Title = "Tips for first-time cat adopters?",
+            Content = "I am adopting a 6-month-old rescue kitten this weekend. What essentials should I prepare at home?",
+            AuthorName = "Afnan",
+            Category = "Pet Care",
+            CreatedAt = DateTime.UtcNow.AddHours(-3),
+            UpdatedAt = DateTime.UtcNow.AddHours(-3)
+        };
+        var thread2 = new ForumThread
+        {
+            Title = "Recommended vets around Dhaka?",
+            Content = "Looking for reliable vaccination and general checkup clinics for my dog Biscuit.",
+            AuthorName = "Sarah",
+            Category = "Health & Vets",
+            CreatedAt = DateTime.UtcNow.AddHours(-1),
+            UpdatedAt = DateTime.UtcNow.AddHours(-1)
+        };
+        db.ForumThreads.AddRange(thread1, thread2);
+        db.SaveChanges();
+
+        db.Replies.Add(new Reply
+        {
+            ForumThreadId = thread1.Id,
+            Content = "Get a litter box, scratching post, and give them a quiet room for the first two days so they feel safe!",
+            AuthorName = "Sarah",
+            CreatedAt = DateTime.UtcNow.AddHours(-2),
+            UpdatedAt = DateTime.UtcNow.AddHours(-2)
+        });
+        db.SaveChanges();
+    }
 }
 
 if (app.Environment.IsDevelopment())

@@ -1,0 +1,42 @@
+<div class="notif-page">
+  <div class="notif-header">
+    <div>
+      <h1>Notifications</h1>
+      <p class="subtitle">
+        Showing alerts for <strong>{{ session.currentUser() }}</strong>
+        (switch user in the top bar to test author &amp; Admin alerts)
+      </p>
+    </div>
+    @if (notifications().length > 0) {
+      <button type="button" class="btn btn-secondary" (click)="markAllRead()">
+        Mark all as read
+      </button>
+    }
+  </div>
+
+  <div class="notif-list">
+    @for (n of notifications(); track n.id) {
+      <div class="notif-card" [class.unread]="!n.isRead">
+        <div class="notif-body">
+          <p class="notif-msg">
+            @if (!n.isRead) {
+              <span class="dot"></span>
+            }
+            {{ n.message }}
+          </p>
+          <span class="notif-time">{{ n.createdAt | date: 'medium' }}</span>
+        </div>
+        <div class="notif-actions">
+          <a [routerLink]="n.link" (click)="markRead(n.id)" class="btn btn-primary">View</a>
+          @if (!n.isRead) {
+            <button type="button" class="btn btn-secondary" (click)="markRead(n.id)">
+              Mark read
+            </button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="empty">No notifications for {{ session.currentUser() }} yet.</p>
+    }
+  </div>
+</div>

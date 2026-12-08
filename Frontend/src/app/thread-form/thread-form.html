@@ -1,0 +1,51 @@
+<div class="thread-form-page">
+  <a routerLink="/forum" class="back-link">← Back to Forum</a>
+  <h1>{{ editingId ? 'Edit Thread' : 'Start a New Thread' }}</h1>
+  <p class="posting-as">Posting as <strong>{{ session.currentUser() }}</strong></p>
+
+  @if (errorMsg()) {
+    <p class="error-banner">{{ errorMsg() }}</p>
+  }
+
+  <form (ngSubmit)="save()" class="thread-form">
+    <div class="form-group">
+      <label for="title">Title</label>
+      <input
+        id="title"
+        type="text"
+        [(ngModel)]="title"
+        name="title"
+        placeholder="What would you like to discuss?"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" [(ngModel)]="category" name="category">
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="content">Details</label>
+      <textarea
+        id="content"
+        [(ngModel)]="content"
+        name="content"
+        rows="7"
+        placeholder="Write your question or topic here…"
+        required
+      ></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : (editingId ? 'Save Changes' : 'Publish Thread') }}
+      </button>
+      <a [routerLink]="editingId ? ['/forum', editingId] : ['/forum']" class="btn btn-cancel">Cancel</a>
+    </div>
+  </form>
+</div>

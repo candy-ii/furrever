@@ -2,7 +2,22 @@
   <a routerLink="/" class="logo">🐾 Furrever</a>
   <div class="nav-links">
     <a routerLink="/blog">Blog</a>
+    <a routerLink="/forum">Forum</a>
     <a routerLink="/admin/blog/new">+ New Post</a>
+    <a routerLink="/notifications" class="notif-link">
+      🔔 Notifications
+      @if (unreadCount() > 0) {
+        <span class="notif-badge">{{ unreadCount() }}</span>
+      }
+    </a>
+    <label class="user-switcher">
+      <span>User:</span>
+      <select [ngModel]="session.currentUser()" (ngModelChange)="onUserChange($event)">
+        @for (u of session.presetUsers; track u) {
+          <option [value]="u">{{ u }}</option>
+        }
+      </select>
+    </label>
   </div>
 </nav>
 
