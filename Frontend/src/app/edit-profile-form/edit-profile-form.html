@@ -1,3 +1,7 @@
+<!-- waits for the form, since the profile's id is only known once the profile has loaded -->
+@if (form()) {
+  <button [routerLink]="['/profile', myId]">← Back to profile</button>
+}
 <h2>Edit profile</h2>
 
 @if (notLoggedIn()) {

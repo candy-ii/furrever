@@ -18,11 +18,35 @@ public class ListingController : ControllerBase
 
     public ListingController(AppDbContext db) => _db = db;
 
-    // get /api/listing?skip=0&take=6, which returns one batch with the newest first, where skip is how many the page already shows
+    // get /api/listing?skip=0&take=6, which returns one batch with the newest first, where skip is how many the page already shows,
+    // and the rest are optional filters, such as &species=Dog&sex=Male&search=luna, where a listing has to match all that are given
     [HttpGet]
-    public async Task<IActionResult> GetAll(int skip = 0, int take = 6)
+    public async Task<IActionResult> GetAll(
+        string? search, Species? species, AgeGroup? ageGroup, Sex? sex, int skip = 0, int take = 6)
     {
-        var listings = await _db.Listings
+        IQueryable<Listing> query = _db.Listings;
+        if (species != null) query = query.Where(l => l.Species == species);
+        if (ageGroup != null) query = query.Where(l => l.AgeGroup == ageGroup);
+        if (sex != null) query = query.Where(l => l.Sex == sex);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var text = search.Trim().ToLower();
+
+            // species are stored as numbers, so the text is compared with their names here first, leaving out
+            // Other since those listings have their own written species
+            var matchingSpecies = Enum.GetValues<Species>()
+                .Where(s => s != Species.Other && s.ToString().ToLower().Contains(text))
+                .ToList();
+
+            query = query.Where(l =>
+                l.PetName.ToLower().Contains(text) ||
+                l.Breed!.ToLower().Contains(text) ||
+                l.OtherSpecies!.ToLower().Contains(text) ||
+                matchingSpecies.Contains(l.Species));
+        }
+
+        var listings = await query
             .OrderByDescending(l => l.CreatedAt)
             .Skip(skip)
             .Take(take)

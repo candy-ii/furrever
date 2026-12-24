@@ -1,19 +1,24 @@
+<app-search-filters />
+
 <div class="grid">
   @for (listing of listings(); track listing.id) {
     <!-- each card is the first photo on top and a strip with the pet's name below it -->
-    <div class="card">
+    <a class="card" [routerLink]="['/listings', listing.id]" queryParamsHandling="preserve">
       <img class="photo" [src]="listing.photoUrls[0]" [alt]="listing.petName" />
       <div class="info">{{ listing.petName }}</div>
-    </div>
+    </a>
   }
 </div>
 
 @if (done() && listings().length === 0) {
-  <p class="note">No pets are looking for a home right now.</p>
+  <p class="note">{{ filtered() ? 'No pets match your search.' : 'No pets are looking for a home right now.' }}</p>
 }
 @if (message()) {
   <p class="note">{{ message() }}</p>
 }
+
+<!-- the popup from listing-details renders here when the url is /listings/:id -->
+<router-outlet />
 
 <!-- the marker that loads the next batch when scrolled into view, see listings-page.ts -->
 <div #marker class="marker"></div>

@@ -43,6 +43,9 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    // adds the made-up test data, which only happens once and never on a real deployment
+    if (app.Environment.IsDevelopment()) DbSeeder.Seed(db);
 }
 
 if (app.Environment.IsDevelopment())

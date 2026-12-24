@@ -4,6 +4,7 @@ import { Signup } from './signup/signup';
 import { UserProfile } from './user-profile/user-profile';
 import { EditProfileForm } from './edit-profile-form/edit-profile-form';
 import { ListingsPage } from './listings-page/listings-page';
+import { ListingDetails } from './listing-details/listing-details';
 
 // each entry says which page is shown inside <router-outlet /> for which url
 export const routes: Routes = [
@@ -15,5 +16,6 @@ export const routes: Routes = [
   // and would otherwise treat "edit" as an id
   { path: 'profile/edit', component: EditProfileForm },
   { path: 'profile/:id', component: UserProfile },
-  { path: 'listings', component: ListingsPage },
+  // the child shows inside the listings page's own <router-outlet />, so the list stays open behind the popup
+  { path: 'listings', component: ListingsPage, children: [{ path: ':id', component: ListingDetails }] },
 ];
