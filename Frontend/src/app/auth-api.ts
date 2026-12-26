@@ -25,7 +25,6 @@ export interface Profile {
   numberOfAnimals: number | null;
   animalTypes: string[];
   lookingToAdopt: boolean;
-  lookingToFoster: boolean;
   visibility: ProfileVisibility;
 }
 
@@ -44,7 +43,6 @@ export interface PublicProfile {
   numberOfAnimals: number | null;
   animalTypes: string[];
   lookingToAdopt: boolean;
-  lookingToFoster: boolean;
 }
 
 export interface SignupData {

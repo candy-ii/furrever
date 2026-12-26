@@ -160,16 +160,15 @@ public static class DbSeeder
             AnimalTypes = animalTypes.Take(numberOfAnimals).ToList(),
             Visibility = Pick(Enum.GetValues<ProfileVisibility>(), random),
             LookingToAdopt = random.Next(2) == 0,
-            LookingToFoster = random.Next(2) == 0,
         };
         user.PasswordHash = new PasswordHasher<User>().HashPassword(user, Password);
         return user;
     }
 
-    private static AdoptionListing MakeListing(Pet pet, string name, User owner, Random random)
+    private static Listing MakeListing(Pet pet, string name, User owner, Random random)
     {
         var ageGroup = Pick(Enum.GetValues<AgeGroup>(), random);
-        return new AdoptionListing
+        return new Listing
         {
             Owner = owner,
             PetName = name,

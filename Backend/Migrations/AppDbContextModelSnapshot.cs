@@ -23,19 +23,38 @@ namespace Backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("AdoptionApplicants", b =>
+            modelBuilder.Entity("Backend.Models.Application", b =>
                 {
-                    b.Property<int>("AdoptionApplicantsId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    b.Property<int>("AdoptionListingId")
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicantId")
                         .HasColumnType("integer");
 
-                    b.HasKey("AdoptionApplicantsId", "AdoptionListingId");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("AdoptionListingId");
+                    b.Property<int>("ListingId")
+                        .HasColumnType("integer");
 
-                    b.ToTable("AdoptionApplicants");
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicantId");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Applications");
                 });
 
             modelBuilder.Entity("Backend.Models.Listing", b =>
@@ -65,11 +84,6 @@ namespace Backend.Migrations
                     b.Property<string>("Diet")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(21)
-                        .HasColumnType("character varying(21)");
 
                     b.Property<string>("ExtraInfo")
                         .HasColumnType("text");
@@ -102,10 +116,6 @@ namespace Backend.Migrations
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Listings");
-
-                    b.HasDiscriminator<string>("Discriminator").HasValue("Listing");
-
-                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("Backend.Models.User", b =>
@@ -149,9 +159,6 @@ namespace Backend.Migrations
                     b.Property<bool>("LookingToAdopt")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("LookingToFoster")
-                        .HasColumnType("boolean");
-
                     b.Property<int?>("NumberOfAnimals")
                         .HasColumnType("integer");
 
@@ -177,26 +184,31 @@ namespace Backend.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("Backend.Models.AdoptionListing", b =>
+            modelBuilder.Entity("Backend.Models.Application", b =>
                 {
-                    b.HasBaseType("Backend.Models.Listing");
-
-                    b.HasDiscriminator().HasValue("AdoptionListing");
-                });
-
-            modelBuilder.Entity("AdoptionApplicants", b =>
-                {
-                    b.HasOne("Backend.Models.User", null)
+                    b.HasOne("Backend.Models.User", "Applicant")
                         .WithMany()
-                        .HasForeignKey("AdoptionApplicantsId")
+                        .HasForeignKey("ApplicantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Backend.Models.AdoptionListing", null)
+                    b.HasOne("Backend.Models.Listing", "Listing")
                         .WithMany()
-                        .HasForeignKey("AdoptionListingId")
+                        .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Backend.Models.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Applicant");
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("Backend.Models.Listing", b =>

@@ -54,6 +54,11 @@
   padding: 8px;
 }
 
+.applications {
+  margin-bottom: 12px;
+  padding: 8px;
+}
+
 .details h2 {
   text-align: center;
 }

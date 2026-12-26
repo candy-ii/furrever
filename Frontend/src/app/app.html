@@ -4,6 +4,7 @@
 
   <div>
     @if (authApi.currentUser(); as user) {
+      <app-notification-dropdown /> |
       <a [routerLink]="['/profile', user.id]">Hi, {{ user.firstName }}</a> |
       <button (click)="logout()">Log out</button>
     } @else {

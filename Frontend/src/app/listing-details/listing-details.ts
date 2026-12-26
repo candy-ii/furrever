@@ -52,11 +52,12 @@ export class ListingDetails implements OnInit, AfterViewInit {
   }
 
   // guests are sent to log in first, with the current link passed along so that they come back to this same popup
-  protected apply() {
+  protected apply(id: number) {
     if (!this.authApi.currentUser()) {
       this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+    } else {
+      this.router.navigate(['/listings', id, 'apply'], { queryParamsHandling: 'preserve' });
     }
-    // does nothing yet for logged-in users, until the application form exists
   }
 
   protected deleteListing(id: number) {

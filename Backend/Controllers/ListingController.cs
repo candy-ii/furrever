@@ -63,7 +63,7 @@ public class ListingController : ControllerBase
         return Ok(ToResponse(listing));
     }
 
-    // post /api/listing, where the logged-in user becomes the owner and Kind picks which kind of listing is made
+    // post /api/listing, where the logged-in user becomes the owner
     [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create(ListingRequest req)
@@ -72,13 +72,7 @@ public class ListingController : ControllerBase
         if (!await _db.Users.AnyAsync(u => u.Id == userId))
             return Unauthorized();   // happens if the account was deleted after logging in
 
-        Listing? listing = req.Kind switch
-        {
-            "Adoption" => new AdoptionListing { OwnerId = userId },
-            _ => null,
-        };
-        if (listing == null) return BadRequest("Unknown listing kind.");
-
+        var listing = new Listing { OwnerId = userId };
         var error = CopyDetails(listing, req);
         if (error != null) return BadRequest(error);
 
@@ -87,7 +81,7 @@ public class ListingController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = listing.Id }, ToResponse(listing));
     }
 
-    // put /api/listing/{id}, where Kind is ignored since a listing can't change its kind
+    // put /api/listing/{id}
     [Authorize]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, ListingRequest req)
@@ -105,7 +99,7 @@ public class ListingController : ControllerBase
         return Ok(ToResponse(listing));
     }
 
-    // delete /api/listing/{id}, which works for every kind of listing
+    // delete /api/listing/{id}
     [Authorize]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
@@ -124,7 +118,7 @@ public class ListingController : ControllerBase
     private int CurrentUserId() =>
         int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
-    // copies the pet details shared by every kind of listing from the request onto the listing,
+    // copies the pet details from the request onto the listing, which both creating and editing use,
     // returning an error message when something the [Required] checks can't catch is wrong
     private static string? CopyDetails(Listing listing, ListingRequest req)
     {
@@ -159,7 +153,6 @@ public class ListingController : ControllerBase
     private static object ToResponse(Listing listing) => new
     {
         listing.Id,
-        Kind = listing switch { AdoptionListing => "Adoption", _ => "Unknown" },
         listing.OwnerId,
         listing.PetName, listing.Species, listing.OtherSpecies, listing.Breed, listing.Sex,
         listing.AgeGroup, listing.Age, listing.Description, listing.Diet, listing.PhotoUrls,
@@ -169,7 +162,6 @@ public class ListingController : ControllerBase
 
 // the json the frontend sends, where invalid input gets an automatic 400 error
 public record ListingRequest(
-    [Required] string Kind,   // "Adoption" for now, which decides the kind of listing created
     [Required] string PetName,
     [Required] Species? Species,
     string? OtherSpecies,   // required only when Species is Other, which CopyDetails checks

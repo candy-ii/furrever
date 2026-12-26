@@ -30,7 +30,6 @@ export class AdoptionListingForm implements OnInit {
   ngOnInit() {
     if (this.id === null) {
       this.form.set({
-        kind: 'Adoption',
         petName: '',
         species: null,
         otherSpecies: '',

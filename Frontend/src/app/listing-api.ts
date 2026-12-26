@@ -5,7 +5,6 @@ import { Params } from '@angular/router';
 // mirrors what ListingController sends back for one listing, where the enums arrive as text such as "Dog"
 export interface Listing {
   id: number;
-  kind: 'Adoption';
   ownerId: number;
   petName: string;
   species: 'Dog' | 'Cat' | 'Bird' | 'Rabbit' | 'Other';

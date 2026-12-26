@@ -1,5 +1,5 @@
 // FR15: Users can edit info, toggle visibility for only applied listings or all users,
-// toggle looking for a new pet or to foster on profile
+// toggle looking for a new pet on profile
 
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
@@ -80,7 +80,6 @@ public class ProfileController : ControllerBase
         user.NumberOfAnimals = req.NumberOfAnimals;
         user.AnimalTypes = req.AnimalTypes ?? new();
         user.LookingToAdopt = req.LookingToAdopt;
-        user.LookingToFoster = req.LookingToFoster;
         user.Visibility = req.Visibility!.Value;
 
         await _db.SaveChangesAsync();
@@ -137,7 +136,7 @@ public class ProfileController : ControllerBase
     {
         user.Id, user.Email, user.FirstName, user.LastName, user.DateOfBirth,
         user.City, user.State, user.Country, user.Address, user.ProfilePictureUrl,
-        user.NumberOfAnimals, user.AnimalTypes, user.LookingToAdopt, user.LookingToFoster,
+        user.NumberOfAnimals, user.AnimalTypes, user.LookingToAdopt,
         user.Visibility,
     };
 
@@ -147,7 +146,7 @@ public class ProfileController : ControllerBase
     {
         user.Id, user.FirstName, user.LastName, Age = AgeOf(user.DateOfBirth),
         user.Country, user.ProfilePictureUrl, user.NumberOfAnimals, user.AnimalTypes,
-        user.LookingToAdopt, user.LookingToFoster,
+        user.LookingToAdopt,
     };
 
     // counts full years, taking one off when this year's birthday hasn't happened yet
@@ -174,7 +173,6 @@ public record UpdateProfileRequest(
     [Range(0, int.MaxValue)] int? NumberOfAnimals,
     List<string>? AnimalTypes,
     bool LookingToAdopt,
-    bool LookingToFoster,
     [Required] ProfileVisibility? Visibility,
     string? CurrentPassword);   // only needed when the email changes
 

@@ -1,1 +1,55 @@
-<p>adoption-application-form works!</p>
+<button [routerLink]="['/listings', id]" queryParamsHandling="preserve">← Back</button>
+
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to apply.</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  @if (listing(); as pet) {
+    @if (profile(); as p) {
+      <h2>Apply to adopt {{ pet.petName }}</h2>
+      <p>By applying, you consent to the following information being shared with the listing owner while the application is still up.</p>
+
+      <!-- "?? 'N/A'" shows N/A whenever an optional field is still empty (null) -->
+      <div class="info">
+        <p><b>Name:</b> {{ p.firstName }} {{ p.lastName }}</p>
+        <p><b>Age:</b> {{ ageOf(p.dateOfBirth) }}</p>
+        <p><b>Address:</b> {{ p.address ?? 'N/A' }}</p>
+        <p><b>City:</b> {{ p.city }}</p>
+        <p><b>State:</b> {{ p.state }}</p>
+        <p><b>Country:</b> {{ p.country }}</p>
+        <p><b>Number of animals:</b> {{ p.numberOfAnimals ?? 'N/A' }}</p>
+        <p><b>Animal types:</b> {{ p.animalTypes.length ? p.animalTypes.join(', ') : 'N/A' }}</p>
+      </div>
+
+      <form (ngSubmit)="apply()">
+        <p>
+          <label>
+            <input name="agreedToShare" type="checkbox" [(ngModel)]="agreedToShare" />
+            I acknowledge that my profile details (such as name, age, location) will be shared with the listing owner
+            while my application is pending. I can revoke access anytime by deleting my application from my profile under
+            "Pending Applications."
+          </label>
+        </p>
+        <p>
+          <label>
+            <input name="agreedToCare" type="checkbox" [(ngModel)]="agreedToCare" />
+            I agree to never harm the animal and do my best to take care of it, if its current owner chooses me as its
+            new fur parent.
+          </label>
+        </p>
+        @if (triedToApply() && !(agreedToShare && agreedToCare)) {
+          <p class="error">You have to agree to both before applying.</p>
+        }
+        <button type="submit">Apply</button>
+      </form>
+      <p>
+        <small>If the information is not accurate, <a routerLink="/profile/edit">click here to edit your profile</a>.</small>
+      </p>
+    } @else {
+      <p>Loading...</p>
+    }
+  } @else {
+    <p>Loading...</p>
+  }
+}

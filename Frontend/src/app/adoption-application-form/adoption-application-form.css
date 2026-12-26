@@ -1,0 +1,14 @@
+/* the grey background shows that these details can't be edited here, while the text stays dark so that it is easy to read */
+.info {
+  box-sizing: border-box;
+  width: 500px;
+  max-width: 100%;
+  padding: 4px 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #eee;
+}
+
+.error {
+  color: red;
+}

@@ -1,9 +1,10 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthApi } from './auth-api';
+import { NotificationDropdown } from './notification-dropdown/notification-dropdown';
 
 @Component({
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, NotificationDropdown],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

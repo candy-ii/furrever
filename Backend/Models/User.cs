@@ -26,7 +26,6 @@ public class User
     // FR15
     public ProfileVisibility Visibility { get; set; } = ProfileVisibility.AppliedListingsOnly;
     public bool LookingToAdopt { get; set; }
-    public bool LookingToFoster { get; set; }
 }
 
 // FR15

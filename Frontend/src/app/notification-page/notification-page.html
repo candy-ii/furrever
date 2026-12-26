@@ -1,1 +1,33 @@
-<p>notification-page works!</p>
+<h2>Notifications</h2>
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: '/user/notifications' }">log in</a> to see your notifications.</p>
+} @else {
+  @if (notificationApi.error()) {
+    <p class="error">{{ notificationApi.error() }}</p>
+  }
+  @if (notificationApi.notifications(); as list) {
+    @for (n of list; track n.id) {
+      <div class="notification">
+        <div class="picture">
+          @if (n.actorPictureUrl) {
+            <img [src]="n.actorPictureUrl" alt="" />
+          }
+        </div>
+        <div>
+          <div>{{ n.description }}</div>
+          <small>{{ n.createdAt | date: 'medium' }}</small>
+          @if (!n.isRead) {
+            <div><button (click)="notificationApi.markAsRead(n.id)">Mark as Read</button></div>
+          }
+        </div>
+      </div>
+      @if (!$last) {
+        <hr />
+      }
+    } @empty {
+      <p>No notifications. Maybe look at some cute fur babies?</p>
+    }
+  } @else if (!notificationApi.error()) {
+    <p>Loading...</p>
+  }
+}
