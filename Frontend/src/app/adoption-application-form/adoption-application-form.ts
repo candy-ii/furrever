@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthApi, Profile, errorMessage } from '../auth-api';
 import { ListingApi, Listing } from '../listing-api';
+import { ApplicationApi } from '../application-api';
 
 // the page for /listings/:id/apply, where the user only ticks two boxes, since everything else comes from their profile
 @Component({
@@ -15,13 +16,15 @@ export class AdoptionApplicationForm implements OnInit {
   protected readonly authApi = inject(AuthApi);
   protected readonly router = inject(Router);
   private readonly listingApi = inject(ListingApi);
+  private readonly applicationApi = inject(ApplicationApi);
 
   protected readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   // both stay null until the backend answers
   protected readonly listing = signal<Listing | null>(null);
   protected readonly profile = signal<Profile | null>(null);
-  protected readonly error = signal('');
+  protected readonly error = signal(''); // shown instead of the form when it couldn't load
+  protected readonly applyError = signal(''); // shown below the form when the backend refuses the application
 
   protected agreedToShare = false;
   protected agreedToCare = false;
@@ -49,5 +52,13 @@ export class AdoptionApplicationForm implements OnInit {
 
   protected apply() {
     this.triedToApply.set(true);
+    this.applyError.set('');
+    if (!this.agreedToShare || !this.agreedToCare) return;
+
+    // goes to the user's list of applications afterwards, where the new one is at the top
+    this.applicationApi.apply(this.id).subscribe({
+      next: () => this.router.navigate(['/profile', this.authApi.currentUser()!.id, 'applications']),
+      error: (err) => this.applyError.set(errorMessage(err)),
+    });
   }
 }

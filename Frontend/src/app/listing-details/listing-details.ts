@@ -1,7 +1,8 @@
-import { AfterViewInit, Component, ElementRef, OnInit, inject, output, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, computed, effect, inject, output, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ListingApi, Listing } from '../listing-api';
 import { AuthApi, errorMessage } from '../auth-api';
+import { ApplicationApi } from '../application-api';
 
 // the popup for /listings/:id, which shows on top of the listings page
 @Component({
@@ -13,6 +14,7 @@ import { AuthApi, errorMessage } from '../auth-api';
 export class ListingDetails implements OnInit, AfterViewInit {
   protected readonly authApi = inject(AuthApi);
   private readonly listingApi = inject(ListingApi);
+  private readonly applicationApi = inject(ApplicationApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -23,6 +25,18 @@ export class ListingDetails implements OnInit, AfterViewInit {
   protected readonly listing = signal<Listing | null>(null);
   protected readonly message = signal('');
   protected readonly photoIndex = signal(0);   // which of the pet's photos is showing, where 0 is the first
+
+  // the user's own application for this pet, which decides whether the button says apply or revoke
+  protected readonly myApplication = computed(() =>
+    this.applicationApi.mine()?.find((a) => a.listingId === this.listing()?.id),
+  );
+
+  constructor() {
+    // waits until it is known who is logged in, since guests have no applications to load
+    effect(() => {
+      if (this.authApi.currentUser()) this.applicationApi.loadMine();
+    });
+  }
 
   // listens to the :id in the url, because going from one pet straight to another reuses this same popup
   ngOnInit() {
@@ -58,6 +72,13 @@ export class ListingDetails implements OnInit, AfterViewInit {
     } else {
       this.router.navigate(['/listings', id, 'apply'], { queryParamsHandling: 'preserve' });
     }
+  }
+
+  protected revoke(applicationId: number) {
+    if (!confirm('Revoke your application? This cannot be undone.')) return;
+    this.applicationApi.revoke(applicationId).subscribe({
+      error: (err) => this.message.set(errorMessage(err)),
+    });
   }
 
   protected deleteListing(id: number) {

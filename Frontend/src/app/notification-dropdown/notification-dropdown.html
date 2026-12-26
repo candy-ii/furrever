@@ -10,26 +10,25 @@
       <p class="error">{{ notificationApi.error() }}</p>
     }
     @if (notificationApi.notifications(); as list) {
-      @for (n of list; track n.id) {
+      <!-- only the 5 newest, since "See all" leads to the rest -->
+      @for (n of list.slice(0, 5); track n.id) {
         <div class="notification">
-          <div class="picture">
-            @if (n.actorPictureUrl) {
-              <img [src]="n.actorPictureUrl" alt="" />
-            }
-          </div>
-          <div>
-            <div>
-              @if (n.link) {
-                <a [routerLink]="n.link" (click)="open.set(false)">{{ n.description }}</a>
-              } @else {
-                {{ n.description }}
+          <a class="open" [routerLink]="n.link" (click)="open.set(false)">
+            <span class="picture">
+              @if (n.actorPictureUrl) {
+                <img [src]="n.actorPictureUrl" alt="" />
               }
-            </div>
-            <small>{{ n.createdAt | date: 'medium' }}</small>
-            @if (!n.isRead) {
-              <div><button (click)="notificationApi.markAsRead(n.id)">Mark as Read</button></div>
-            }
-          </div>
+            </span>
+            <span>
+              {{ n.description }}
+              <br />
+              <small>{{ n.createdAt | date: 'medium' }}</small>
+            </span>
+          </a>
+          <!-- the button is outside the link, so that clicking it doesn't open the page too -->
+          @if (!n.isRead) {
+            <button (click)="notificationApi.markAsRead(n.id)">Mark as Read</button>
+          }
         </div>
         @if (!$last) {
           <hr />

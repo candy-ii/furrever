@@ -7,6 +7,9 @@ import { ListingsPage } from './listings-page/listings-page';
 import { ListingDetails } from './listing-details/listing-details';
 import { AdoptionListingForm } from './adoption-listing-form/adoption-listing-form';
 import { AdoptionApplicationForm } from './adoption-application-form/adoption-application-form';
+import { ApplicationsPage } from './applications-page/applications-page';
+import { MyListingsPage } from './my-listings-page/my-listings-page';
+import { ApplicationDetails } from './application-details/application-details';
 import { NotificationPage } from './notification-page/notification-page';
 import { BlogList } from './blog-list/blog-list';
 import { BlogDetail } from './blog-detail/blog-detail';
@@ -28,6 +31,13 @@ export const routes: Routes = [
   // and would otherwise treat "edit" as an id
   { path: 'profile/edit', component: EditProfileForm },
   { path: 'profile/:id', component: UserProfile },
+  { path: 'profile/:id/applications', component: ApplicationsPage },
+  // the child is the popup with one applicant's details, which shows on top of the page like the pet's popup does
+  {
+    path: 'profile/:id/listings',
+    component: MyListingsPage,
+    children: [{ path: 'applications/:applicationId', component: ApplicationDetails }],
+  },
   { path: 'user/notifications', component: NotificationPage },
   // these two come before listings/:id for the same reason, so that "new" isn't treated as an id
   { path: 'listings/new', component: AdoptionListingForm },

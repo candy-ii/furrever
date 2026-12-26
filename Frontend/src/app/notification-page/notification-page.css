@@ -1,7 +1,14 @@
-/* puts the picture on the left and the text on the right */
-.notification {
+/* the whole row is a link, with the picture on the left and the text on the right */
+.open {
   display: flex;
   gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* lines the button up with the text, which starts after the 40px picture and the 12px gap */
+.notification button {
+  margin: 4px 0 0 52px;
 }
 
 /* a round picture, which stays a plain grey circle when the user has none */

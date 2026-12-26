@@ -35,7 +35,7 @@ public class ProfileController : ControllerBase
     }
 
     // get /api/profile/{id}, which gives the owner their full profile, gives other logged-in users
-    // a reduced profile when it is public, and refuses with a 403 when it is private, while logged-out
+    // a reduced profile when it is public or when an approved application links the two, and otherwise refuses with a 403, while logged-out
     // visitors never reach this because [Authorize] answers them with a 401 first
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
@@ -46,7 +46,14 @@ public class ProfileController : ControllerBase
 
         var user = await _db.Users.FindAsync(id);
         if (user == null) return NotFound("Profile not found.");
-        if (user.Visibility != ProfileVisibility.AllUsers) return StatusCode(403, "This profile is private.");
+
+        // a pet's owner and an applicant can always see each other once the application is approved, but never while
+        // it is still pending, so that they can get in touch
+        var approved = await _db.Applications.AnyAsync(a =>
+            a.Status == ApplicationStatus.Approved &&
+            ((a.OwnerId == id && a.ApplicantId == viewer.Id) || (a.OwnerId == viewer.Id && a.ApplicantId == id)));
+        if (user.Visibility != ProfileVisibility.AllUsers && !approved)
+            return StatusCode(403, "This profile is private.");
         return Ok(ToPublicResponse(user));
     }
 
@@ -149,8 +156,9 @@ public class ProfileController : ControllerBase
         user.LookingToAdopt,
     };
 
-    // counts full years, taking one off when this year's birthday hasn't happened yet
-    private static int AgeOf(DateOnly dateOfBirth)
+    // counts full years, taking one off when this year's birthday hasn't happened yet, and is shared with
+    // ApplicationController, which is why it isn't private
+    internal static int AgeOf(DateOnly dateOfBirth)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var age = today.Year - dateOfBirth.Year;

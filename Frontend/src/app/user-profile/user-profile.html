@@ -29,9 +29,10 @@
       <p><b>Number of animals:</b> {{ p.numberOfAnimals ?? 'N/A' }}</p>
       <p><b>Animal types:</b> {{ p.animalTypes.length ? p.animalTypes.join(', ') : 'N/A' }}</p>
       <p><b>Looking to adopt:</b> {{ p.lookingToAdopt ? 'Yes' : 'No' }}</p>
-      <p><b>Profile visible to:</b> {{ p.visibility === 'AllUsers' ? 'All users' : 'Applied listings only' }}</p>
+      <p><b>Profile visible to:</b> {{ p.visibility === 'AllUsers' ? 'All users' : 'Only approved Applicants for a Pet' }}</p>
       <button class="edit" routerLink="/profile/edit">Edit profile</button>
-      <button class="applications">Pending Applications</button>
+      <button class="more" [routerLink]="['/profile', p.id, 'listings']">Review My Pet Listings</button>
+      <button class="more" [routerLink]="['/profile', p.id, 'applications']">Pending Applications</button>
     </div>
   </div>
 } @else if (publicProfile(); as p) {

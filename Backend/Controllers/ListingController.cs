@@ -54,6 +54,19 @@ public class ListingController : ControllerBase
         return Ok(listings.Select(ToResponse));
     }
 
+    // get /api/listing/mine, which gives every listing the logged-in user has created, with the newest first
+    [Authorize]
+    [HttpGet("mine")]
+    public async Task<IActionResult> GetMine()
+    {
+        var userId = CurrentUserId();
+        var listings = await _db.Listings
+            .Where(l => l.OwnerId == userId)
+            .OrderByDescending(l => l.CreatedAt)
+            .ToListAsync();
+        return Ok(listings.Select(ToResponse));
+    }
+
     // get /api/listing/{id}
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Get(int id)

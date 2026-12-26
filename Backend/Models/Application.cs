@@ -23,11 +23,10 @@ public class Application
     public ApplicationStatus Status { get; set; } = ApplicationStatus.Pending;
 }
 
-// the owner's decision, which is sent and received as text such as "Pending" instead of a number
+// whether the owner has approved the application yet, where rejecting deletes it instead of having its own status, and which is sent and received as text such as "Pending" instead of a number
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ApplicationStatus
 {
     Pending,
-    Approved,
-    Rejected
+    Approved
 }

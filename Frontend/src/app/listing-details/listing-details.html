@@ -40,6 +40,8 @@
         @if (pet.ownerId === authApi.currentUser()?.id) {
           <button [routerLink]="['/listings', pet.id, 'edit']" queryParamsHandling="preserve">Edit</button>
           <button (click)="deleteListing(pet.id)">Delete</button>
+        } @else if (authApi.currentUser() && myApplication(); as application) {
+          <button (click)="revoke(application.id)">Revoke Application</button>
         } @else {
           <button (click)="apply(pet.id)">Apply</button>
         }

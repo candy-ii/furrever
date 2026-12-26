@@ -8,10 +8,21 @@
   @if (listing(); as pet) {
     @if (profile(); as p) {
       <h2>Apply to adopt {{ pet.petName }}</h2>
-      <p>By applying, you consent to the following information being shared with the listing owner while the application is still up.</p>
+      <p>
+        By applying, you consent to the following information being shared with the listing owner while the application is
+        still up.
+        <br /><br />
+        If your application is approved, the listing owner can also see your profile and contact you, even if your profile is
+        private.
+      </p>
 
       <!-- "?? 'N/A'" shows N/A whenever an optional field is still empty (null) -->
       <div class="info">
+        @if (p.profilePictureUrl) {
+          <img [src]="p.profilePictureUrl" alt="Profile picture" />
+        } @else {
+          <p><b>Profile picture:</b> N/A</p>
+        }
         <p><b>Name:</b> {{ p.firstName }} {{ p.lastName }}</p>
         <p><b>Age:</b> {{ ageOf(p.dateOfBirth) }}</p>
         <p><b>Address:</b> {{ p.address ?? 'N/A' }}</p>
@@ -27,7 +38,7 @@
           <label>
             <input name="agreedToShare" type="checkbox" [(ngModel)]="agreedToShare" />
             I acknowledge that my profile details (such as name, age, location) will be shared with the listing owner
-            while my application is pending. I can revoke access anytime by deleting my application from my profile under
+            while my application is still up. I can revoke access anytime by deleting my application from my profile under
             "Pending Applications."
           </label>
         </p>
@@ -40,6 +51,9 @@
         </p>
         @if (triedToApply() && !(agreedToShare && agreedToCare)) {
           <p class="error">You have to agree to both before applying.</p>
+        }
+        @if (applyError()) {
+          <p class="error">{{ applyError() }}</p>
         }
         <button type="submit">Apply</button>
       </form>

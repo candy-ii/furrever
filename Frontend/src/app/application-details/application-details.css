@@ -1,0 +1,121 @@
+/* the same size and layout as the pet's popup in listing-details, with no padding so that the content reaches the edges */
+.popup {
+  width: 900px;
+  max-width: 90vw;
+  height: 500px;
+  max-height: 90vh;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* names each part's place, so that the phone layout below only has to rearrange the names */
+.content {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'picture header'
+    'picture details'
+    'picture actions';
+}
+
+.header {
+  grid-area: header;
+  position: relative;
+  padding: 12px 48px;
+  text-align: center;
+}
+
+.header h2 {
+  margin: 0;
+  min-height: 1.2em; /* keeps the row's height while the name is still loading */
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.picture {
+  grid-area: picture;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: black;
+  color: white;
+}
+
+/* contain shows the whole picture without cropping it, leaving the black background in the unused space */
+.picture img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* the only part that scrolls, so that everything else always stays in view */
+.details {
+  grid-area: details;
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+/* the buttons share the row equally, so a single one takes up all of it */
+.actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+  margin: 12px 16px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 8px;
+}
+
+/* different colors, so that the two are hard to mix up */
+.approve {
+  background: #2e7d32;
+  color: white;
+}
+
+.reject {
+  background: #d32f2f;
+  color: white;
+}
+
+/* the same 600px as the listings page, where the popup fills the whole screen and stacks its parts */
+@media (max-width: 600px) {
+  .popup {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 40vh 1fr auto;
+    grid-template-areas:
+      'header'
+      'picture'
+      'details'
+      'actions';
+  }
+}
+
+.error {
+  color: red;
+}

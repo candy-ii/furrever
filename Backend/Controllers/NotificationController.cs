@@ -24,6 +24,7 @@ public class NotificationController : ControllerBase
         var userId = CurrentUserId();
         var notifications = await _db.Notifications
             .Include(n => n.Actor)
+            .Include(n => n.Application!.Listing)
             .Where(n => n.RecipientId == userId)
             .OrderByDescending(n => n.CreatedAt)
             .ToListAsync();
@@ -33,7 +34,9 @@ public class NotificationController : ControllerBase
             n.Id,
             n.ActorId,
             ActorPictureUrl = n.Actor.ProfilePictureUrl,
-            Description = $"{n.Actor.FirstName} {Notification.Descriptions[n.DescriptionIndex]}",
+            Description = Notification.Descriptions[n.DescriptionIndex]
+                .Replace("{actor}", n.Actor.FirstName)
+                .Replace("{pet}", n.Application?.Listing.PetName),
             n.Link,
             n.CreatedAt,
             n.IsRead,

@@ -48,7 +48,8 @@ public class ReplyController : ControllerBase
             {
                 RecipientId = thread.AuthorId,
                 ActorId = user.Id,
-                DescriptionIndex = 0,   // "replied to your thread."
+                Reply = reply,
+                DescriptionIndex = 0,   // "{actor} replied to your thread."
                 Link = $"/forum/{thread.Id}"
             });
         }

@@ -60,9 +60,15 @@
     <p>
       Who can see my profile:
       <select name="visibility" [(ngModel)]="f.visibility">
-        <option value="AppliedListingsOnly">Applied listings only</option>
+        <option value="AppliedListingsOnly">Only approved Applicants for a Pet</option>
         <option value="AllUsers">All users</option>
       </select>
+      <br />
+      <small>
+        Your email, address, city and state are never shown on your profile. When you apply for a pet, its owner sees the
+        details listed on the application, whichever option you choose. When an application is approved, the owner and
+        the applicant can see each other's profiles and contact each other, regardless of this setting.
+      </small>
     </p>
     <p>Current password (only needed if you change your email): <input name="currentPassword" type="password" [(ngModel)]="f.currentPassword" /></p>
     <button type="submit">Save</button>

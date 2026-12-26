@@ -1,0 +1,51 @@
+<button [routerLink]="['/profile', id]">← Back to profile</button>
+<h2>Review My Pet Listings</h2>
+
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your listings.</p>
+} @else if (authApi.currentUser()?.id !== id) {
+  <p class="error">You can only review your own listings.</p>
+} @else {
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (listings() && applications()) {
+    @for (listing of listings(); track listing.id) {
+      <section class="listing">
+        <div class="header">
+          <h3><a [routerLink]="['/listings', listing.id]">{{ listing.petName }}</a></h3>
+          <div class="buttons">
+            <button [routerLink]="['/listings', listing.id, 'edit']">Edit Listing</button>
+            <button (click)="deleteListing(listing)">Delete Listing</button>
+          </div>
+        </div>
+        @for (a of applicationsFor(listing.id); track a.id) {
+          <hr />
+          <a class="applicant" [routerLink]="['applications', a.id]">
+            <span class="picture">
+              @if (a.profilePictureUrl) {
+                <img [src]="a.profilePictureUrl" alt="" />
+              }
+            </span>
+            <span>
+              <b>{{ a.firstName }} {{ a.lastName }}</b>
+              <br />
+              <small>Applied at {{ a.createdAt | date: 'shortTime' }}, {{ a.createdAt | date: 'd MMM y' }}.</small>
+            </span>
+            <span class="status">{{ a.status }}</span>
+          </a>
+        } @empty {
+          <hr />
+          <p>No applications yet.</p>
+        }
+      </section>
+    } @empty {
+      <p>You haven't created any listings yet. <a routerLink="/listings/new">Create listing</a></p>
+    }
+  } @else if (!error()) {
+    <p>Loading...</p>
+  }
+
+  <!-- the popup from application-details renders here when the url ends in /applications/:applicationId -->
+  <router-outlet (activate)="watchPopup($event)" />
+}

@@ -1,1 +1,53 @@
-<p>application-details works!</p>
+<!-- a click counts as being on the dialog itself only when it lands outside the content, since the content fills the whole popup -->
+<dialog #popup class="popup" (click)="$event.target === popup && popup.close()" (close)="backToListings()">
+  <div class="content">
+    <div class="header">
+      <h2>{{ application()?.firstName }} {{ application()?.lastName }}</h2>
+      <button class="close" aria-label="Close" (click)="popup.close()">✕</button>
+    </div>
+
+    <div class="picture">
+      @if (application(); as a) {
+        @if (a.profilePictureUrl) {
+          <img [src]="a.profilePictureUrl" alt="Profile picture" />
+        } @else {
+          No profile picture
+        }
+      }
+    </div>
+
+    <div class="details">
+      @if (message()) {
+        <p class="error">{{ message() }}</p>
+      }
+      @if (application(); as a) {
+        <p><b>Applying for:</b> {{ a.petName }}</p>
+        <!-- "?? 'N/A'" shows N/A whenever an optional field was left empty (null) -->
+        <p><b>Age:</b> {{ a.age }}</p>
+        <p><b>Address:</b> {{ a.address ?? 'N/A' }}</p>
+        <p><b>City:</b> {{ a.city }}</p>
+        <p><b>State:</b> {{ a.state }}</p>
+        <p><b>Country:</b> {{ a.country }}</p>
+        <p><b>Number of animals:</b> {{ a.numberOfAnimals ?? 'N/A' }}</p>
+        <p><b>Animal types:</b> {{ a.animalTypes.length ? a.animalTypes.join(', ') : 'N/A' }}</p>
+        <p><b>Status:</b> {{ a.status }}</p>
+        @if (a.status === 'Approved') {
+          <p><a [routerLink]="['/profile', a.applicantId]">View profile</a></p>
+        }
+      } @else if (!message()) {
+        <p>Loading...</p>
+      }
+    </div>
+
+    @if (application(); as a) {
+      <div class="actions">
+        @if (a.status === 'Pending') {
+          <button class="approve" (click)="approve(a.id)">Approve</button>
+          <button class="reject" (click)="reject(a.id)">Reject</button>
+        } @else {
+          <button class="reject" (click)="removeApproval(a.id)">Remove Approval</button>
+        }
+      </div>
+    }
+  </div>
+</dialog>

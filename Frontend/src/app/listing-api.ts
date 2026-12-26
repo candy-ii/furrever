@@ -39,6 +39,11 @@ export class ListingApi {
     return this.http.get<Listing[]>('/api/listing', { params: { ...filters, skip, take } });
   }
 
+  // every listing that the logged-in user has created
+  getMyListings() {
+    return this.http.get<Listing[]>('/api/listing/mine');
+  }
+
   getListing(id: number) {
     return this.http.get<Listing>(`/api/listing/${id}`);
   }

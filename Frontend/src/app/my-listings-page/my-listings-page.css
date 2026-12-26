@@ -1,0 +1,57 @@
+.listing {
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+/* the pet's name on the left and the buttons on the right, which move below the name when there is no room */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.header h3 {
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* the whole row is one link, with the picture on the left and the status pushed to the right */
+.applicant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* a square box, which stays plain grey when the user has no picture */
+.picture {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #ccc;
+  overflow: hidden;
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.status {
+  margin-left: auto;
+}
+
+.error {
+  color: red;
+}

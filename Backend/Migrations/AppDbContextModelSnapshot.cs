@@ -249,6 +249,9 @@ namespace Backend.Migrations
                     b.Property<int>("ActorId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ApplicationId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -264,11 +267,18 @@ namespace Backend.Migrations
                     b.Property<int>("RecipientId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ReplyId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ActorId");
 
+                    b.HasIndex("ApplicationId");
+
                     b.HasIndex("RecipientId");
+
+                    b.HasIndex("ReplyId");
 
                     b.ToTable("Notifications");
                 });
@@ -476,15 +486,29 @@ namespace Backend.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Backend.Models.Application", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("Backend.Models.User", "Recipient")
                         .WithMany()
                         .HasForeignKey("RecipientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Backend.Models.Reply", "Reply")
+                        .WithMany()
+                        .HasForeignKey("ReplyId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Actor");
 
+                    b.Navigation("Application");
+
                     b.Navigation("Recipient");
+
+                    b.Navigation("Reply");
                 });
 
             modelBuilder.Entity("Backend.Models.Reply", b =>

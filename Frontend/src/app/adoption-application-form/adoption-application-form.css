@@ -9,6 +9,14 @@
   background: #eee;
 }
 
+.info img {
+  width: 80px;
+  height: 80px;
+  margin-top: 12px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
 .error {
   color: red;
 }

@@ -1,1 +1,39 @@
-<p>applications-page works!</p>
+<button [routerLink]="['/profile', id]">← Back to profile</button>
+<h2>Pending Applications</h2>
+
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your applications.</p>
+} @else if (authApi.currentUser()?.id !== id) {
+  <p class="error">You can only see your own applications.</p>
+} @else {
+  @if (applicationApi.error()) {
+    <p class="error">{{ applicationApi.error() }}</p>
+  }
+  @if (applicationApi.mine(); as list) {
+    @for (a of list; track a.id) {
+      <div class="row">
+        <!-- the button is outside the link, so that clicking it doesn't open the pet too -->
+        <a class="pet" [routerLink]="['/listings', a.listingId]">
+          <img [src]="a.photoUrl" alt="" />
+          <span>
+            <b>{{ a.petName }}</b>
+            <br />
+            <small>Applied at {{ a.createdAt | date: 'shortTime' }}, {{ a.createdAt | date: 'd MMM y' }}.</small>
+            @if (a.status !== 'Pending') {
+              <br />
+              <small><b>{{ a.status }}</b></small>
+            }
+          </span>
+        </a>
+        <button (click)="revoke(a.id, a.petName)">✕ Revoke application</button>
+      </div>
+      @if (!$last) {
+        <hr />
+      }
+    } @empty {
+      <p>You haven't applied for any pets yet. <a routerLink="/listings">Give a pet a home</a></p>
+    }
+  } @else if (!applicationApi.error()) {
+    <p>Loading...</p>
+  }
+}
