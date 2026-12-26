@@ -1,0 +1,42 @@
+/* the same width as the grid of listings below it */
+.bar {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  max-width: 1000px;
+  margin: 16px auto;
+  padding: 0 16px;
+}
+
+.search {
+  flex: 1;
+  min-width: 0; /* lets it shrink on phones */
+  padding: 8px;
+}
+
+/* floats over the listings right below the bar, instead of pushing them down */
+.filters {
+  position: absolute;
+  top: 100%;
+  left: 16px;
+  right: 16px;
+  z-index: 1;
+  max-width: 500px;
+  margin-top: 4px;
+  padding: 0 16px 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+}
+
+/* keeps each radio button on the same line as its text */
+.filters label {
+  display: inline-block;
+  margin-left: 8px;
+}
+
+/* puts reset filters on the left edge and filter results on the right edge, where people usually look for the main button */
+.buttons {
+  display: flex;
+  justify-content: space-between;
+}

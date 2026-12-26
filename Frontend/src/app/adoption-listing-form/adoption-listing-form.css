@@ -1,0 +1,38 @@
+/* puts each text box on its own line below its label, shrinking it to fit on phones */
+textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 500px;
+  max-width: 100%;
+}
+
+/* one photo link box with its up and down buttons to the right, where the gap leaves room for the cross */
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* the box itself, which is as wide as the text boxes above and has a small cross on its top right corner */
+.photo-link {
+  position: relative;
+  width: 500px;
+}
+
+.photo-link input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.photo-link button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+.error {
+  color: red;
+}

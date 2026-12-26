@@ -1,8 +1,7 @@
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { PetApi } from './pet-api';
-import { Pet } from './pet';
+import { AuthApi } from './auth-api';
 import { ForumApi } from './forum-api';
 import { UserSession } from './user-session';
 
@@ -13,11 +12,12 @@ import { UserSession } from './user-session';
   templateUrl: './app.html',
 })
 export class App implements OnInit {
-  private readonly petApi = inject(PetApi);
+  // protected rather than private, so that app.html can read authApi.currentUser()
+  protected readonly authApi = inject(AuthApi);
+  private readonly router = inject(Router);
   private readonly forumApi = inject(ForumApi);
   protected readonly session = inject(UserSession);
 
-  protected readonly pets = signal<Pet[]>([]);
   protected readonly unreadCount = signal<number>(0);
 
   constructor() {
@@ -29,8 +29,12 @@ export class App implements OnInit {
   }
 
   ngOnInit() {
-    this.petApi.getPets().subscribe((pets) => this.pets.set(pets));
+    this.authApi.loadCurrentUser();
     this.refreshUnread(this.session.currentUser());
+  }
+
+  logout() {
+    this.authApi.logout().subscribe(() => this.router.navigate(['/']));
   }
 
   onUserChange(name: string) {

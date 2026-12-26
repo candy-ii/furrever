@@ -1,0 +1,27 @@
+<!-- one form for everything, so that search, enter and filter results all send the text and the filters together -->
+<form class="bar" (ngSubmit)="apply()">
+  <button type="button" (click)="open.set(!open())">Filter</button>
+  <input class="search" name="search" placeholder="Search by name, breed or species" [(ngModel)]="values['search']" />
+  <button type="submit">Search</button>
+
+  @if (open()) {
+    <div class="filters">
+      @for (group of groups; track group.name) {
+        <p>
+          <b>{{ group.label }}:</b>
+          <label><input type="radio" [name]="group.name" value="" [(ngModel)]="values[group.name]" /> Any</label>
+          @for (option of group.options; track option) {
+            <label>
+              <input type="radio" [name]="group.name" [value]="option" [(ngModel)]="values[group.name]" />
+              {{ option === 'YoungAdult' ? 'Young adult' : option }}
+            </label>
+          }
+        </p>
+      }
+      <div class="buttons">
+        <button type="button" (click)="reset()">Reset Filters</button>
+        <button type="submit">Filter Results</button>
+      </div>
+    </div>
+  }
+</form>

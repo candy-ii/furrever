@@ -1,34 +1,40 @@
-<nav class="top-nav">
-  <a routerLink="/" class="logo">🐾 Furrever</a>
-  <div class="nav-links">
-    <a routerLink="/blog">Blog</a>
-    <a routerLink="/forum">Forum</a>
-    <a routerLink="/admin/blog/new">+ New Post</a>
-    <a routerLink="/notifications" class="notif-link">
-      🔔 Notifications
-      @if (unreadCount() > 0) {
-        <span class="notif-badge">{{ unreadCount() }}</span>
-      }
-    </a>
-    <label class="user-switcher">
-      <span>User:</span>
-      <select [ngModel]="session.currentUser()" (ngModelChange)="onUserChange($event)">
-        @for (u of session.presetUsers; track u) {
-          <option [value]="u">{{ u }}</option>
-        }
-      </select>
-    </label>
-  </div>
-</nav>
+<!-- the header, which shows on every page -->
+<header>
+  <h1><a routerLink="/">Furrever</a></h1>
 
-<!-- These rows come from Postgres, via the ASP.NET backend. -->
-<ul>
-  @for (pet of pets(); track pet.id) {
-    <li>{{ pet.name }} &mdash; {{ pet.species }}</li>
-  } @empty {
-    <li>No pets yet (is the backend running?)</li>
-  }
-</ul>
+  <div>
+    @if (authApi.currentUser(); as user) {
+      <a [routerLink]="['/profile', user.id]">Hi, {{ user.firstName }}</a> |
+      <button (click)="logout()">Log out</button>
+    } @else {
+      <a routerLink="/login">Log in</a> |
+      <a routerLink="/signup">Sign up</a>
+    }
+  </div>
+</header>
+<hr />
+
+<!-- the row of links to the main pages, which also shows on every page -->
+<nav class="top-nav">
+  <a routerLink="/listings">Give a pet a home</a>
+  <a routerLink="/blog">Blog</a>
+  <a routerLink="/forum">Forum</a>
+  <a routerLink="/admin/blog/new">+ New Post</a>
+  <a routerLink="/notifications" class="notif-link">
+    🔔 Notifications
+    @if (unreadCount() > 0) {
+      <span class="notif-badge">{{ unreadCount() }}</span>
+    }
+  </a>
+  <label class="user-switcher">
+    <span>Forum/Notif User:</span>
+    <select [ngModel]="session.currentUser()" (ngModelChange)="onUserChange($event)">
+      @for (u of session.presetUsers; track u) {
+        <option [value]="u">{{ u }}</option>
+      }
+    </select>
+  </label>
+</nav>
 
 <!-- Pages registered in app.routes.ts will render here. -->
 <router-outlet />

@@ -1,10 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      // a fake backend and an empty router, so that the header can be built without the real ones
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     })
       .compileComponents();
   });
