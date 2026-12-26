@@ -19,13 +19,23 @@ export class ThreadForm implements OnInit {
   protected title = '';
   protected category = 'General';
   protected content = '';
-  protected readonly categories = ['General', 'Pet Care', 'Health & Vets', 'Adoption Advice'];
+  protected readonly categories = signal<string[]>(['General']);
 
   protected editingId: number | null = null;
   protected readonly saving = signal(false);
   protected readonly errorMsg = signal('');
 
   ngOnInit() {
+    this.forumApi.getCategories().subscribe((cats) => {
+      const names = cats.map((c) => c.name);
+      if (names.length > 0) {
+        this.categories.set(names);
+        if (!this.editingId && !names.includes(this.category)) {
+          this.category = names[0];
+        }
+      }
+    });
+
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.editingId = Number(idParam);

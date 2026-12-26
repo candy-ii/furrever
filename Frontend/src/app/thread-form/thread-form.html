@@ -23,7 +23,7 @@
     <div class="form-group">
       <label for="category">Category</label>
       <select id="category" [(ngModel)]="category" name="category">
-        @for (cat of categories; track cat) {
+        @for (cat of categories(); track cat) {
           <option [value]="cat">{{ cat }}</option>
         }
       </select>

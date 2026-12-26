@@ -13,6 +13,9 @@ import { ForumPage } from './forum-page/forum-page';
 import { ThreadForm } from './thread-form/thread-form';
 import { ThreadPage } from './thread-page/thread-page';
 import { NotificationsPage } from './notifications-page/notifications-page';
+import { AdminDashboard } from './admin-dashboard/admin-dashboard';
+import { CategoryManagePage } from './category-manage-page/category-manage-page';
+import { ModerationQueue } from './moderation-queue/moderation-queue';
 
 // each entry says which page is shown inside <router-outlet /> for which url
 export const routes: Routes = [
@@ -43,6 +46,11 @@ export const routes: Routes = [
   { path: 'forum/new', component: ThreadForm },
   { path: 'forum/edit/:id', component: ThreadForm },
   { path: 'forum/:id', component: ThreadPage },
+
+  // Admin dashboard, categories, & moderation (FR19 & FR20)
+  { path: 'admin', component: AdminDashboard },
+  { path: 'admin/categories', component: CategoryManagePage },
+  { path: 'admin/moderation', component: ModerationQueue },
 
   // Notifications for thread authors & admins
   { path: 'notifications', component: NotificationsPage },

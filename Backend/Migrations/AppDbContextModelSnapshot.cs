@@ -98,6 +98,30 @@ namespace Backend.Migrations
                     b.ToTable("BlogReactions");
                 });
 
+            modelBuilder.Entity("Backend.Models.ForumCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ForumCategories");
+                });
+
             modelBuilder.Entity("Backend.Models.ForumThread", b =>
                 {
                     b.Property<int>("Id")

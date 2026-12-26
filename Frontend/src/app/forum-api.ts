@@ -1,11 +1,31 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AppNotification, ForumReply, ForumReport, ForumThread } from './forum';
+import {
+  AdminDashboardSummary,
+  AppNotification,
+  ForumCategory,
+  ForumReply,
+  ForumReport,
+  ForumThread,
+} from './forum';
 
-// Every call to the forum, reply, report, and notification endpoints lives here.
+// Every call to the forum, category, reply, report, notification, and admin dashboard endpoints lives here.
 @Service()
 export class ForumApi {
   private readonly http = inject(HttpClient);
+
+  // ─── Categories (FR19) ───────────────────────────────────────────
+  getCategories() {
+    return this.http.get<ForumCategory[]>('/api/category');
+  }
+
+  createCategory(payload: { name: string; description: string }) {
+    return this.http.post<ForumCategory>('/api/category', payload);
+  }
+
+  deleteCategory(id: number) {
+    return this.http.delete(`/api/category/${id}`);
+  }
 
   // ─── Threads (FR10) ──────────────────────────────────────────────
   getThreads() {
@@ -53,7 +73,7 @@ export class ForumApi {
     return this.http.delete(`/api/reply/${id}`);
   }
 
-  // ─── Reports (FR10 & FR11) ───────────────────────────────────────
+  // ─── Reports & Moderation (FR10, FR11, FR19) ─────────────────────
   createReport(payload: {
     targetType: 'Thread' | 'Reply';
     targetId: number;
@@ -65,6 +85,14 @@ export class ForumApi {
 
   getReports() {
     return this.http.get<ForumReport[]>('/api/report');
+  }
+
+  dismissReport(id: number) {
+    return this.http.put(`/api/report/${id}/dismiss`, {});
+  }
+
+  deleteReportedContent(id: number) {
+    return this.http.delete(`/api/report/${id}/content`);
   }
 
   // ─── Notifications (FR10 & FR11) ─────────────────────────────────
@@ -80,5 +108,10 @@ export class ForumApi {
   markAllNotificationsRead(recipient?: string) {
     const query = recipient ? `?recipient=${encodeURIComponent(recipient)}` : '';
     return this.http.put(`/api/notification/read-all${query}`, {});
+  }
+
+  // ─── Admin Dashboard (FR20) ──────────────────────────────────────
+  getAdminDashboard() {
+    return this.http.get<AdminDashboardSummary>('/api/admindashboard');
   }
 }

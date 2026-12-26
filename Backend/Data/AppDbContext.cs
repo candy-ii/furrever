@@ -11,6 +11,7 @@ public class AppDbContext : DbContext
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
     public DbSet<BlogReaction> BlogReactions => Set<BlogReaction>();
     public DbSet<ForumThread> ForumThreads => Set<ForumThread>();
+    public DbSet<ForumCategory> ForumCategories => Set<ForumCategory>();
     public DbSet<Reply> Replies => Set<Reply>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<Notification> Notifications => Set<Notification>();

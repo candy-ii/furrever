@@ -64,6 +64,17 @@ using (var scope = app.Services.CreateScope())
         db.SaveChanges();
     }
 
+    // Seed default forum categories so ForumPage and ThreadForm have categories on first run.
+    if (!db.ForumCategories.Any())
+    {
+        db.ForumCategories.AddRange(
+            new ForumCategory { Name = "General", Description = "General pet discussions and community chat" },
+            new ForumCategory { Name = "Pet Care", Description = "Nutrition, training, and daily care tips" },
+            new ForumCategory { Name = "Health & Vets", Description = "Vet recommendations, vaccinations, and health questions" },
+            new ForumCategory { Name = "Adoption Advice", Description = "Guidance for adopters and foster parents" });
+        db.SaveChanges();
+    }
+
     // Seed sample forum threads so the forum page isn't empty on first run.
     if (!db.ForumThreads.Any())
     {

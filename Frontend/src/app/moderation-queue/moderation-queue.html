@@ -1,0 +1,80 @@
+<div class="mod-page">
+  <a routerLink="/admin" class="back-link">← Back to Admin Dashboard</a>
+
+  <div class="mod-header">
+    <div>
+      <h1>Moderation Queue</h1>
+      <p class="subtitle">Review reported forum threads and replies</p>
+    </div>
+    <div class="filter-tabs">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="filter() === 'Pending'"
+        (click)="setFilter('Pending')"
+      >
+        Pending
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="filter() === 'All'"
+        (click)="setFilter('All')"
+      >
+        All Reports
+      </button>
+    </div>
+  </div>
+
+  @if (statusBanner()) {
+    <div class="status-banner">{{ statusBanner() }}</div>
+  }
+
+  <div class="report-list">
+    @for (r of filteredReports(); track r.id) {
+      <div class="report-card">
+        <div class="report-top">
+          <div class="badges">
+            <span class="type-badge">{{ r.targetType }} #{{ r.targetId }}</span>
+            <span class="status-badge" [class]="r.status.toLowerCase()">{{ r.status }}</span>
+          </div>
+          <span class="date">{{ r.createdAt | date: 'medium' }}</span>
+        </div>
+
+        <p class="reason">
+          <strong>Reported by {{ r.reporterName }}:</strong> {{ r.reason }}
+        </p>
+
+        <div class="preview-box">
+          @if (r.targetAuthor) {
+            <span class="preview-author">By {{ r.targetAuthor }}:</span>
+          }
+          <span class="preview-text">{{ r.targetPreview }}</span>
+        </div>
+
+        <div class="report-actions">
+          @if (r.contentExists && r.targetLink) {
+            <a [routerLink]="r.targetLink" class="btn btn-secondary">View in Forum</a>
+          }
+
+          @if (r.status === 'Pending') {
+            <div class="mod-buttons">
+              <button type="button" class="btn btn-secondary" (click)="dismiss(r)">
+                Dismiss Report
+              </button>
+              @if (r.contentExists) {
+                <button type="button" class="btn btn-delete" (click)="deleteContent(r)">
+                  Delete Reported {{ r.targetType }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="empty">
+        {{ filter() === 'Pending' ? 'No pending reports in the queue!' : 'No reports submitted yet.' }}
+      </p>
+    }
+  </div>
+</div>

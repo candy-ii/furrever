@@ -15,7 +15,7 @@ export class ForumPage implements OnInit {
 
   protected readonly threads = signal<ForumThread[]>([]);
   protected readonly selectedCategory = signal<string>('All');
-  protected readonly categories = ['All', 'General', 'Pet Care', 'Health & Vets', 'Adoption Advice'];
+  protected readonly categories = signal<string[]>(['All']);
 
   protected readonly filteredThreads = computed(() => {
     const cat = this.selectedCategory();
@@ -24,6 +24,9 @@ export class ForumPage implements OnInit {
   });
 
   ngOnInit() {
+    this.forumApi.getCategories().subscribe((cats) => {
+      this.categories.set(['All', ...cats.map((c) => c.name)]);
+    });
     this.forumApi.getThreads().subscribe((threads) => this.threads.set(threads));
   }
 
