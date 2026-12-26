@@ -1,0 +1,100 @@
+/* the same width as the listings page */
+.page {
+  max-width: 1000px;
+  margin: 16px auto;
+  padding: 0 16px;
+}
+
+.create {
+  text-align: right;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.search {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* one fundraiser per row, with the donate button on the right */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-right: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* takes up all the free space, so that clicking anywhere on the card except the button opens the fundraiser */
+.open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.open img {
+  flex-shrink: 0;
+  width: 160px;
+  height: 140px;
+  object-fit: cover;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* cuts long descriptions off after two lines with "...", since the whole text is on the fundraiser's page */
+.description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+progress {
+  width: 100%;
+}
+
+.note {
+  text-align: center;
+}
+
+.error {
+  color: red;
+}
+
+/* moves the donate button below the rest on phones, using the same 600px as the listings page */
+@media (max-width: 600px) {
+  .card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0 0 8px;
+  }
+
+  .card button {
+    margin: 0 8px;
+  }
+
+  .open img {
+    width: 110px;
+  }
+}

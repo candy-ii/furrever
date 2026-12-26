@@ -117,6 +117,46 @@ namespace Backend.Migrations
                     b.ToTable("BlogReactions");
                 });
 
+            modelBuilder.Entity("Backend.Models.Donation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DonorFirstName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DonorId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DonorLastName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("FundraiserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FundraiserId");
+
+                    b.ToTable("Donations");
+                });
+
             modelBuilder.Entity("Backend.Models.ForumCategory", b =>
                 {
                     b.Property<int>("Id")
@@ -175,6 +215,61 @@ namespace Backend.Migrations
                     b.HasIndex("AuthorId");
 
                     b.ToTable("ForumThreads");
+                });
+
+            modelBuilder.Entity("Backend.Models.Fundraiser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatorFirstName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("CreatorId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CreatorLastName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("GoalAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("OtherSpecies")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PetName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<List<string>>("PhotoUrls")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<int>("Species")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Fundraisers");
                 });
 
             modelBuilder.Entity("Backend.Models.Listing", b =>
@@ -246,7 +341,7 @@ namespace Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ActorId")
+                    b.Property<int?>("ActorId")
                         .HasColumnType("integer");
 
                     b.Property<int?>("ApplicationId")
@@ -256,6 +351,9 @@ namespace Backend.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("DescriptionIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DonationId")
                         .HasColumnType("integer");
 
                     b.Property<bool>("IsRead")
@@ -275,6 +373,8 @@ namespace Backend.Migrations
                     b.HasIndex("ActorId");
 
                     b.HasIndex("ApplicationId");
+
+                    b.HasIndex("DonationId");
 
                     b.HasIndex("RecipientId");
 
@@ -456,6 +556,17 @@ namespace Backend.Migrations
                     b.Navigation("BlogPost");
                 });
 
+            modelBuilder.Entity("Backend.Models.Donation", b =>
+                {
+                    b.HasOne("Backend.Models.Fundraiser", "Fundraiser")
+                        .WithMany("Donations")
+                        .HasForeignKey("FundraiserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Fundraiser");
+                });
+
             modelBuilder.Entity("Backend.Models.ForumThread", b =>
                 {
                     b.HasOne("Backend.Models.User", "Author")
@@ -483,13 +594,16 @@ namespace Backend.Migrations
                     b.HasOne("Backend.Models.User", "Actor")
                         .WithMany()
                         .HasForeignKey("ActorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Backend.Models.Application", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
                         .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Backend.Models.Donation", "Donation")
+                        .WithMany()
+                        .HasForeignKey("DonationId");
 
                     b.HasOne("Backend.Models.User", "Recipient")
                         .WithMany()
@@ -505,6 +619,8 @@ namespace Backend.Migrations
                     b.Navigation("Actor");
 
                     b.Navigation("Application");
+
+                    b.Navigation("Donation");
 
                     b.Navigation("Recipient");
 
@@ -549,6 +665,11 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.ForumThread", b =>
                 {
                     b.Navigation("Replies");
+                });
+
+            modelBuilder.Entity("Backend.Models.Fundraiser", b =>
+                {
+                    b.Navigation("Donations");
                 });
 #pragma warning restore 612, 618
         }

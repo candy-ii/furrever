@@ -1,0 +1,81 @@
+<button routerLink="/fundraisers">← Back</button>
+<h2>New fundraiser</h2>
+
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to start a fundraiser.</p>
+} @else {
+  <form (ngSubmit)="save()">
+    <p>
+      Pet name <span class="error">*</span>: <input name="petName" [(ngModel)]="form.petName" />
+      @if (missing(form.petName)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    <p>
+      Type <span class="error">*</span>:
+      <select name="species" [(ngModel)]="form.species">
+        <option [ngValue]="null">Choose...</option>
+        <option value="Dog">Dog</option>
+        <option value="Cat">Cat</option>
+        <option value="Bird">Bird</option>
+        <option value="Rabbit">Rabbit</option>
+        <option value="Other">Other</option>
+      </select>
+      @if (missing(form.species)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    @if (form.species === 'Other') {
+      <p>
+        Which animal? <span class="error">*</span> <input name="otherSpecies" [(ngModel)]="form.otherSpecies" />
+        @if (missing(form.otherSpecies)) {
+          <span class="error">This field is required.</span>
+        }
+      </p>
+    }
+    <p>
+      Goal <span class="error">*</span>: $
+      <input name="goalAmount" type="number" min="1" step="0.01" placeholder="100..." [(ngModel)]="form.goalAmount" />
+      @if (invalidGoal()) {
+        <span class="error">Please enter a goal of at least $1.</span>
+      }
+    </p>
+    <p>
+      <label>
+        Description <span class="error">*</span>:
+        <textarea
+          name="description"
+          rows="5"
+          placeholder="What is this fundraiser for? Write out all the details about the situation with your beloved furry one. Please be as honest as possible, otherwise your fundraiser request will be rejected by administrators."
+          [(ngModel)]="form.description"
+        ></textarea>
+      </label>
+      @if (missing(form.description)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    <p>
+      Photo links <span class="error">*</span>:
+      @if (missing(photoLinks.join(''))) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    @for (link of photoLinks; track $index) {
+      <div class="photo-row">
+        <div class="photo-link">
+          <input [name]="'photoLink' + $index" [attr.aria-label]="'Photo link ' + ($index + 1)" [(ngModel)]="photoLinks[$index]" />
+          <!-- type="button" keeps these buttons from saving the form, which is what buttons inside a form do by default -->
+          <button type="button" [attr.aria-label]="$index === 0 ? 'Clear photo link' : 'Remove photo link'" (click)="removePhoto($index)">✕</button>
+        </div>
+        <button type="button" aria-label="Move photo up" [disabled]="$first" (click)="movePhoto($index, -1)">↑</button>
+        <button type="button" aria-label="Move photo down" [disabled]="$last" (click)="movePhoto($index, 1)">↓</button>
+      </div>
+    }
+    <p><button type="button" (click)="addPhoto()">Click to add another photo (+)</button></p>
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+    <button type="submit">Save</button>
+    <button type="button" routerLink="/fundraisers">Cancel</button>
+  </form>
+}

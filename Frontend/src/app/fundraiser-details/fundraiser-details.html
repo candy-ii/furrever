@@ -1,0 +1,75 @@
+<button routerLink="/fundraisers">← All fundraisers</button>
+
+@if (message()) {
+  <p>{{ message() }}</p>
+} @else if (page(); as p) {
+  @let f = p.fundraiser;
+  <div class="fundraiser">
+    <div class="photos">
+      <img [src]="f.photoUrls[photoIndex()]" [alt]="f.petName" />
+      @if (f.photoUrls.length > 1) {
+        <button class="arrow left" aria-label="Previous photo" (click)="movePhoto(-1, f.photoUrls.length)">‹</button>
+        <button class="arrow right" aria-label="Next photo" (click)="movePhoto(1, f.photoUrls.length)">›</button>
+      }
+    </div>
+
+    <div class="details">
+      <h2>{{ f.petName }}</h2>
+      <small>{{ f.otherSpecies ?? f.species }} · Started by {{ f.creatorName }} on {{ f.createdAt | date: 'd MMM y' }}</small>
+
+      <progress [value]="f.amountRaised" [max]="f.goalAmount"></progress>
+      <p>
+        <b>{{ f.amountRaised | currency }}</b> of {{ f.goalAmount | currency }} raised
+        @if (f.amountRaised > f.goalAmount) {
+          <b>· Goal exceeded by {{ f.amountRaised - f.goalAmount | currency }}!</b>
+        } @else if (f.amountRaised === f.goalAmount) {
+          <b>· Goal met!</b>
+        }
+      </p>
+
+      <!-- only the creator can open one that isn't approved, and only the creator and donors can open a closed one -->
+      @if (f.status === 'Pending' && f.isOpen) {
+        <p><b>Waiting for approval.</b></p>
+      } @else if (f.status === 'Rejected') {
+        <p><b>This fundraiser was rejected.</b></p>
+      } @else if (!f.isOpen) {
+        <p><b>This fundraiser is closed.</b></p>
+      } @else if (f.creatorId !== authApi.currentUser()?.id) {
+        <button class="donate" [routerLink]="['/fundraisers', f.id, 'donate']">Donate</button>
+      }
+
+      <!-- the creator gets the same buttons as in my-fundraisers-page, with the same rules -->
+      @if (f.creatorId === authApi.currentUser()?.id) {
+        <div class="actions">
+          @if (f.isOpen && f.status !== 'Rejected') {
+            <button (click)="close(f.id)">Close</button>
+          }
+          @if (f.amountRaised === 0) {
+            <button (click)="delete(f.id)">Delete</button>
+          }
+        </div>
+      }
+
+      <p class="description">{{ f.description }}</p>
+
+      <h3>Recent donations</h3>
+      @for (d of p.recentDonations; track d.id) {
+        <div class="donation">
+          <b>{{ d.donorFirstName }} donated {{ d.amount | currency }}!</b>
+          @if (d.comment) {
+            <div>{{ d.comment }}</div>
+          }
+        </div>
+      } @empty {
+        <p>No donations yet.</p>
+      }
+    </div>
+  </div>
+
+  <!-- the popup from donation-checkout renders here when the url ends in /donate -->
+  @if (f.status === 'Approved' && f.isOpen && f.creatorId !== authApi.currentUser()?.id) {
+    <router-outlet (activate)="watchPopup($event)" />
+  }
+} @else {
+  <p>Loading...</p>
+}

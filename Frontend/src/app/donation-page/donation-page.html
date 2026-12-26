@@ -1,0 +1,72 @@
+<div class="page">
+  <!-- everyone sees the button, but guests go to log in first and are then sent on to the form -->
+  <div class="create">
+    <button
+      [routerLink]="authApi.currentUser() ? '/fundraisers/new' : '/login'"
+      [queryParams]="authApi.currentUser() ? {} : { returnUrl: '/fundraisers/new' }"
+    >
+      Start a fundraiser
+    </button>
+  </div>
+
+  <!-- picking a type or sort applies straight away, while the search waits for enter or the button -->
+  <form class="bar" (ngSubmit)="apply()">
+    <input class="search" name="search" placeholder="Search by pet or description" [(ngModel)]="values.search" />
+    <button type="submit">Search</button>
+    <label>
+      Type:
+      <select name="species" [(ngModel)]="values.species" (ngModelChange)="apply()">
+        <option value="">Any</option>
+        <option value="Dog">Dog</option>
+        <option value="Cat">Cat</option>
+        <option value="Bird">Bird</option>
+        <option value="Rabbit">Rabbit</option>
+        <option value="Other">Other</option>
+      </select>
+    </label>
+    <label>
+      Sort by:
+      <select name="sort" [(ngModel)]="values.sort" (ngModelChange)="apply()">
+        <option value="">Newest</option>
+        <option value="AmountLeft">Closest to goal</option>
+        <option value="Goal">Smallest goal</option>
+      </select>
+    </label>
+  </form>
+
+  @for (f of fundraisers(); track f.id) {
+    <div class="card">
+      <a class="open" [routerLink]="['/fundraisers', f.id]">
+        <img [src]="f.photoUrls[0]" [alt]="f.petName" />
+        <span class="info">
+          <b>{{ f.petName }}</b>
+          <span class="description">{{ f.description }}</span>
+          <progress [value]="f.amountRaised" [max]="f.goalAmount"></progress>
+          <small>
+            {{ f.amountRaised | currency }} of {{ f.goalAmount | currency }} raised
+            @if (f.amountRaised > f.goalAmount) {
+              <b>· Goal exceeded by {{ f.amountRaised - f.goalAmount | currency }}!</b>
+            } @else if (f.amountRaised === f.goalAmount) {
+              <b>· Goal met!</b>
+            }
+          </small>
+        </span>
+      </a>
+      <!-- outside the link, so that clicking it goes straight to the donation popup on the fundraiser's page, and hidden
+           from the creator, who can't donate to their own fundraiser -->
+      @if (f.creatorId !== authApi.currentUser()?.id) {
+        <button [routerLink]="['/fundraisers', f.id, 'donate']">Donate</button>
+      }
+    </div>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (loading()) {
+    <p class="note">Loading...</p>
+  } @else if (!done()) {
+    <p class="note"><button (click)="loadMore()">Show more</button></p>
+  } @else if (fundraisers().length === 0) {
+    <p class="note">No fundraisers found.</p>
+  }
+</div>

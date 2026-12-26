@@ -1,0 +1,51 @@
+<dialog #popup class="popup" (click)="closeIfOutside($event)" (close)="backToFundraiser()">
+  <div class="content">
+    <div class="header">
+      <h2>Donate</h2>
+      <button class="close" aria-label="Close" (click)="popup.close()">✕</button>
+    </div>
+
+    <form (ngSubmit)="donate()">
+      @if (authApi.currentUser(); as user) {
+        <!-- filled in from the account, and can't be changed here -->
+        <p><label>First name: <input name="userFirstName" [value]="user.firstName" disabled /></label></p>
+        <p><label>Last name: <input name="userLastName" [value]="user.lastName" disabled /></label></p>
+      } @else {
+        <p>
+          <label>First name: <input name="firstName" [(ngModel)]="form.firstName" /></label>
+          @if (missing(form.firstName)) {
+            <span class="error">This field is required.</span>
+          }
+        </p>
+        <p>
+          <label>Last name: <input name="lastName" [(ngModel)]="form.lastName" /></label>
+          @if (missing(form.lastName)) {
+            <span class="error">This field is required.</span>
+          }
+        </p>
+      }
+      <p>
+        <label>
+          Amount: $
+          <input class="amount" name="amount" type="number" min="0" step="0.01" placeholder="1..." [(ngModel)]="form.amount" />
+        </label>
+        @if (invalidAmount()) {
+          <span class="error">Please enter an amount more than 0.</span>
+        }
+      </p>
+      <p>
+        <label>
+          Comment (optional):
+          <textarea name="comment" rows="3" maxlength="300" [(ngModel)]="form.comment"></textarea>
+        </label>
+      </p>
+      <p>
+        <small>Your first name, amount and comment will be shown on the fundraiser's page.</small>
+      </p>
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      <button class="donate" type="submit" [disabled]="sending()">Donate</button>
+    </form>
+  </div>
+</dialog>

@@ -5,7 +5,7 @@ import { errorMessage } from './auth-api';
 // mirrors what NotificationController sends back for one notification
 export interface AppNotification {
   id: number;
-  actorId: number;
+  actorId: number | null; // null when a guest caused it
   actorPictureUrl: string | null;
   description: string;
   link: string | null; // the page that clicking it opens

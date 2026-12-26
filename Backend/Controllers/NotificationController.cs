@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Backend.Data;
 using Backend.Models;
@@ -25,6 +26,7 @@ public class NotificationController : ControllerBase
         var notifications = await _db.Notifications
             .Include(n => n.Actor)
             .Include(n => n.Application!.Listing)
+            .Include(n => n.Donation!.Fundraiser)
             .Where(n => n.RecipientId == userId)
             .OrderByDescending(n => n.CreatedAt)
             .ToListAsync();
@@ -33,10 +35,12 @@ public class NotificationController : ControllerBase
         {
             n.Id,
             n.ActorId,
-            ActorPictureUrl = n.Actor.ProfilePictureUrl,
+            ActorPictureUrl = n.Actor?.ProfilePictureUrl,
             Description = Notification.Descriptions[n.DescriptionIndex]
-                .Replace("{actor}", n.Actor.FirstName)
-                .Replace("{pet}", n.Application?.Listing.PetName),
+                .Replace("{actor}", n.Actor?.FirstName ?? "Someone")
+                .Replace("{pet}", n.Application?.Listing.PetName ?? n.Donation?.Fundraiser.PetName)
+                .Replace("{donor}", n.Donation?.DonorFirstName)
+                .Replace("{amount}", n.Donation?.Amount.ToString("$0.00", CultureInfo.InvariantCulture)),
             n.Link,
             n.CreatedAt,
             n.IsRead,

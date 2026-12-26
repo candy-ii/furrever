@@ -1,0 +1,47 @@
+<button [routerLink]="['/profile', id]">← Back to profile</button>
+<h2>My Fundraisers</h2>
+
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your fundraisers.</p>
+} @else if (authApi.currentUser()?.id !== id) {
+  <p class="error">You can only see your own fundraisers.</p>
+} @else {
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (fundraisers(); as list) {
+    @for (f of list; track f.id) {
+      <div class="row">
+        <a class="open" [routerLink]="['/fundraisers', f.id]">
+          <img [src]="f.photoUrls[0]" alt="" />
+          <span>
+            <b>{{ f.petName }}</b>
+            <br />
+            <progress [value]="f.amountRaised" [max]="f.goalAmount"></progress>
+            <small> {{ percentOf(f) }}%</small>
+            <br />
+            <small>{{ f.amountRaised | currency }} of {{ f.goalAmount | currency }} raised</small>
+            <br />
+            <small><b>{{ stateOf(f) }}</b></small>
+          </span>
+        </a>
+        <div class="buttons">
+          @if (f.isOpen && f.status !== 'Rejected') {
+            <button (click)="close(f.id)">Close</button>
+          }
+          <!-- fundraisers that received donations are kept as records, so they can only be closed -->
+          @if (f.amountRaised === 0) {
+            <button (click)="delete(f.id)">Delete</button>
+          }
+        </div>
+      </div>
+      @if (!$last) {
+        <hr />
+      }
+    } @empty {
+      <p>You haven't started any fundraisers yet. <a routerLink="/fundraisers/new">Start a fundraiser</a></p>
+    }
+  } @else if (!error()) {
+    <p>Loading...</p>
+  }
+}

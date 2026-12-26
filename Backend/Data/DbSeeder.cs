@@ -138,6 +138,91 @@ public static class DbSeeder
         db.SaveChanges();
     }
 
+    // one made-up fundraiser per row, with its own photos so that it can't be mistaken for one of the listings, and where the
+    // donations are from the user with that email, or from a guest when it is a name instead
+    private static readonly (string Creator, string PetName, Species Species, string? OtherSpecies, string[] PhotoUrls,
+        decimal Goal, int DaysAgo, string Description, (string Donor, decimal Amount, string? Comment)[] Donations)[] FundraiserRows =
+    [
+        ("maya.patel@email.com", "Biscuit", Species.Dog, null,
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Beagle_013.jpg/500px-Beagle_013.jpg",
+                "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Beagle_photographs_by_Rafael_Acorsi_04.jpg/500px-Beagle_photographs_by_Rafael_Acorsi_04.jpg"],
+            500, 9, "Biscuit was hit by a car and needs surgery on his back leg.",
+            [("test@email.com", 200, "Get well soon, Biscuit!"), ("123@email.com", 150, null), ("Rafi", 100, "From one beagle family to another.")]),
+        ("liam.chen@email.com", "Olive", Species.Cat, null,
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/A_Siamese_cat_in_a_clinic.jpg/500px-A_Siamese_cat_in_a_clinic.jpg"],
+            120, 7, "Olive needs dental treatment before she can eat dry food again.",
+            [("sofia.rossi@email.com", 20, "Hope this helps a little.")]),
+        ("sofia.rossi@email.com", "Kiwi", Species.Bird, null,
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Kiwi_budgerigar_Slovakia_2025.jpg/500px-Kiwi_budgerigar_Slovakia_2025.jpg"],
+            40, 6, "A bigger cage, so that Kiwi finally has room to fly.",
+            [("noah.kim@email.com", 15, null), ("emma.brooks@email.com", 25, "Fly high!")]),
+        ("noah.kim@email.com", "Clover", Species.Rabbit, null,
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Holland_lop_bunny.JPG/500px-Holland_lop_bunny.JPG"],
+            200, 5, "Clover has an ear infection and needs medicine for two months.",
+            [("maya.patel@email.com", 90, null), ("Nadia", 100, "Poor little ears.")]),
+        ("amina.yusuf@email.com", "Bandit", Species.Other, "Ferret",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Pet_ferret_-_geograph.org.uk_-_8007550.jpg/500px-Pet_ferret_-_geograph.org.uk_-_8007550.jpg"],
+            80, 4, "Vaccinations and a check-up for Bandit, who was found on the street.", []),
+        ("lucas.meyer@email.com", "Max", Species.Dog, null,
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/2.5-year-old_fawn_male_pug.jpg/500px-2.5-year-old_fawn_male_pug.jpg"],
+            1000, 3, "Max can hardly breathe and needs an operation on his airways.",
+            [("priya.das@email.com", 250, "My pug had the same operation and is doing great now.")]),
+        ("priya.das@email.com", "Nala", Species.Cat, null,
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Maine_Coon_%2812835%29.jpg/500px-Maine_Coon_%2812835%29.jpg"],
+            300, 2, "Nala needs special food for her kidneys for the rest of the year.", []),
+        ("emma.brooks@email.com", "Peanut", Species.Other, "Hamster",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Cheeks.JPG/500px-Cheeks.JPG"],
+            25, 1, "A new wheel and some bedding for Peanut.",
+            [("liam.chen@email.com", 5, "Run, Peanut, run!")]),
+    ];
+
+    // separate from Seed, so that databases which already have the other test data get the fundraisers too
+    public static void SeedFundraisers(AppDbContext db)
+    {
+        var emails = People.Select(p => p.Email).ToList();
+        var users = db.Users.Where(u => emails.Contains(u.Email)).ToDictionary(u => u.Email);
+        if (users.Count < People.Length) return;   // some of the test users were deleted
+
+        // one of these users having a fundraiser means that they were already added on an earlier run
+        var creatorIds = FundraiserRows.Select(row => users[row.Creator].Id).ToList();
+        if (db.Fundraisers.Any(f => creatorIds.Contains(f.CreatorId))) return;
+
+        foreach (var row in FundraiserRows)
+        {
+            var creator = users[row.Creator];
+            var createdAt = DateTime.UtcNow.AddDays(-row.DaysAgo);
+
+            db.Fundraisers.Add(new Fundraiser
+            {
+                CreatorId = creator.Id,
+                CreatorFirstName = creator.FirstName,
+                CreatorLastName = creator.LastName,
+                PetName = row.PetName,
+                Species = row.Species,
+                OtherSpecies = row.OtherSpecies,
+                GoalAmount = row.Goal,
+                Description = row.Description,
+                PhotoUrls = row.PhotoUrls.ToList(),
+                CreatedAt = createdAt,
+                Status = FundraiserStatus.Approved,
+                Donations = row.Donations.Select((d, i) =>
+                {
+                    var donor = users.GetValueOrDefault(d.Donor);   // null for guests
+                    return new Donation
+                    {
+                        DonorId = donor?.Id.ToString() ?? "guest",
+                        DonorFirstName = donor?.FirstName ?? d.Donor,
+                        DonorLastName = donor?.LastName ?? "Ahmed",
+                        Amount = d.Amount,
+                        Comment = d.Comment,
+                        CreatedAt = createdAt.AddHours(i + 1),
+                    };
+                }).ToList(),
+            });
+        }
+        db.SaveChanges();
+    }
+
     private static User MakeUser((string Email, string FirstName, string LastName) person, Random random)
     {
         var place = Pick(Places, random);

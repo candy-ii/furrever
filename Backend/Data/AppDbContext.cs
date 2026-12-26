@@ -18,4 +18,6 @@ public class AppDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<Application> Applications => Set<Application>();
+    public DbSet<Fundraiser> Fundraisers => Set<Fundraiser>();
+    public DbSet<Donation> Donations => Set<Donation>();
 }

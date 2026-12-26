@@ -46,7 +46,11 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 
     // adds the made-up test data, which only happens once and never on a real deployment
-    if (app.Environment.IsDevelopment()) DbSeeder.Seed(db);
+    if (app.Environment.IsDevelopment())
+    {
+        DbSeeder.Seed(db);
+        DbSeeder.SeedFundraisers(db);
+    }
 
     // Seed one sample blog post so the blog page isn't empty on first run.
     if (!db.BlogPosts.Any())

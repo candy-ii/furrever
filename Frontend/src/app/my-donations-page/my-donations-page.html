@@ -1,0 +1,32 @@
+<button [routerLink]="['/profile', id]">← Back to profile</button>
+<h2>My Donations</h2>
+
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your donations.</p>
+} @else if (authApi.currentUser()?.id !== id) {
+  <p class="error">You can only see your own donations.</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (donations(); as list) {
+  @for (d of list; track d.id) {
+    <a class="row" [routerLink]="['/fundraisers', d.fundraiserId]">
+      <img [src]="d.photoUrl" alt="" />
+      <span>
+        <b>{{ d.amount | currency }} for {{ d.petName }}</b>
+        <br />
+        <small>Donated at {{ d.createdAt | date: 'shortTime' }}, {{ d.createdAt | date: 'd MMM y' }}. Transaction ID: {{ d.id }}</small>
+        @if (d.comment) {
+          <br />
+          <small>"{{ d.comment }}"</small>
+        }
+      </span>
+    </a>
+    @if (!$last) {
+      <hr />
+    }
+  } @empty {
+    <p>You haven't donated to any fundraisers yet. <a routerLink="/fundraisers">See the fundraisers</a></p>
+  }
+} @else {
+  <p>Loading...</p>
+}

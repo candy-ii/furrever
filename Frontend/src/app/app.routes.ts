@@ -10,6 +10,12 @@ import { AdoptionApplicationForm } from './adoption-application-form/adoption-ap
 import { ApplicationsPage } from './applications-page/applications-page';
 import { MyListingsPage } from './my-listings-page/my-listings-page';
 import { ApplicationDetails } from './application-details/application-details';
+import { DonationPage } from './donation-page/donation-page';
+import { FundraiserForm } from './fundraiser-form/fundraiser-form';
+import { FundraiserDetails } from './fundraiser-details/fundraiser-details';
+import { DonationCheckout } from './donation-checkout/donation-checkout';
+import { MyFundraisersPage } from './my-fundraisers-page/my-fundraisers-page';
+import { MyDonationsPage } from './my-donations-page/my-donations-page';
 import { NotificationPage } from './notification-page/notification-page';
 import { BlogList } from './blog-list/blog-list';
 import { BlogDetail } from './blog-detail/blog-detail';
@@ -38,6 +44,8 @@ export const routes: Routes = [
     component: MyListingsPage,
     children: [{ path: 'applications/:applicationId', component: ApplicationDetails }],
   },
+  { path: 'profile/:id/fundraisers', component: MyFundraisersPage },
+  { path: 'profile/:id/donations', component: MyDonationsPage },
   { path: 'user/notifications', component: NotificationPage },
   // these two come before listings/:id for the same reason, so that "new" isn't treated as an id
   { path: 'listings/new', component: AdoptionListingForm },
@@ -45,6 +53,12 @@ export const routes: Routes = [
   { path: 'listings/:id/apply', component: AdoptionApplicationForm },
   // the child shows inside the listings page's own <router-outlet />, so the list stays open behind the popup
   { path: 'listings', component: ListingsPage, children: [{ path: ':id', component: ListingDetails }] },
+
+  // fundraisers/new comes before fundraisers/:id, so that "new" isn't treated as an id, and the child is the donation
+  // popup, which shows on top of the fundraiser's page
+  { path: 'fundraisers', component: DonationPage },
+  { path: 'fundraisers/new', component: FundraiserForm },
+  { path: 'fundraisers/:id', component: FundraiserDetails, children: [{ path: 'donate', component: DonationCheckout }] },
 
   // Public blog pages (F18)
   { path: 'blog', component: BlogList },

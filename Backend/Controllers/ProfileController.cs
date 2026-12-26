@@ -116,6 +116,10 @@ public class ProfileController : ControllerBase
         if (!PasswordMatches(user, req.CurrentPassword))
             return BadRequest("Current password is incorrect.");
 
+        // the user's fundraisers and their donations stay in the database as records, but stop taking donations
+        var fundraisers = await _db.Fundraisers.Where(f => f.CreatorId == user.Id).ToListAsync();
+        foreach (var fundraiser in fundraisers) fundraiser.IsOpen = false;
+
         _db.Users.Remove(user);
         await _db.SaveChangesAsync();
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

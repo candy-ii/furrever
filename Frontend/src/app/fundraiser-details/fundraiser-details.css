@@ -1,0 +1,95 @@
+/* the photos on the left and the text on the right, like the profile page */
+.fundraiser {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 70vh;
+  margin-top: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.photos {
+  position: relative;
+  background: black;
+}
+
+/* contain shows the whole photo without cropping it, leaving the black background in the unused space */
+.photos img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgb(128 128 128 / 60%);
+  color: white;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.left {
+  left: 8px;
+}
+
+.right {
+  right: 8px;
+}
+
+.details {
+  min-width: 0;
+  padding: 0 32px 16px;
+}
+
+progress {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.donate {
+  width: 100%;
+  padding: 8px;
+}
+
+/* the buttons share the row equally, so a single one takes up all of it */
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 8px;
+}
+
+/* keeps the line breaks that the creator typed, and breaks up very long words */
+.description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.donation {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* stacks the photos above the text on phones, using the same 600px as the listings page */
+@media (max-width: 600px) {
+  .fundraiser {
+    grid-template-columns: 1fr;
+    grid-template-rows: 40vh auto;
+  }
+
+  .details {
+    padding: 0 16px 16px;
+  }
+}

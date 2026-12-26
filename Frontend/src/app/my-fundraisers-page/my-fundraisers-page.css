@@ -1,0 +1,38 @@
+/* the fundraiser on the left and the buttons on the right */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* takes up all the free space, so that clicking anywhere on the row except the buttons opens the fundraiser */
+.open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.open img {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+progress {
+  width: 160px;
+  height: 10px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.error {
+  color: red;
+}
