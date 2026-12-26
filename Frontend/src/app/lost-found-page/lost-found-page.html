@@ -1,0 +1,32 @@
+<div class="page">
+  <!-- everyone sees the button, but guests go to log in first and are then sent on to the form -->
+  <div class="create">
+    <button
+      [routerLink]="authApi.currentUser() ? '/lost-found/new' : '/login'"
+      [queryParams]="authApi.currentUser() ? {} : { returnUrl: '/lost-found/new' }"
+    >
+      Post a missing pet
+    </button>
+  </div>
+
+  <form class="bar" (ngSubmit)="apply()">
+    <input class="search" name="search" placeholder="Search by city, state or country" [(ngModel)]="search" />
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="grid">
+    @for (post of posts(); track post.id) {
+      <app-lost-found-details [post]="post" />
+    }
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (loading()) {
+    <p class="note">Loading...</p>
+  } @else if (!done()) {
+    <p class="note"><button (click)="loadMore()">Show more</button></p>
+  } @else if (posts().length === 0) {
+    <p class="note">No posts found.</p>
+  }
+</div>

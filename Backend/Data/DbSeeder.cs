@@ -223,6 +223,67 @@ public static class DbSeeder
         db.SaveChanges();
     }
 
+    // one made-up lost and found post per row, where the location is the creator's own
+    private static readonly (string Creator, string PetName, string[] PhotoUrls, int DaysAgo, LostFoundStatus Status,
+        string Description)[] LostFoundRows =
+    [
+        ("liam.chen@email.com", "Smokey",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Blue_Eyes_%2827408857786%29.jpg/500px-Blue_Eyes_%2827408857786%29.jpg"],
+            1, LostFoundStatus.Missing, "Smokey slipped out of the front door in the evening. She has bright blue eyes and is very shy."),
+        ("sofia.rossi@email.com", "Caramel",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Holland_lop_rabbit.jpg/500px-Holland_lop_rabbit.jpg"],
+            2, LostFoundStatus.Missing, "Caramel dug a hole under the garden fence. He comes to anyone with a carrot."),
+        ("amina.yusuf@email.com", "Casper",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Albino_Ferret.JPG/500px-Albino_Ferret.JPG",
+                "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Albino_ferret.jpg/500px-Albino_ferret.jpg"],
+            3, LostFoundStatus.Missing, "Casper opened his cage by himself again. He likes to hide in small, dark places."),
+        ("noah.kim@email.com", "Ash",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Maine_coon_ung_hane_svart_smoke.jpg/500px-Maine_coon_ung_hane_svart_smoke.jpg",
+                "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Black_Smoke_maine_Coon.jpg/500px-Black_Smoke_maine_Coon.jpg"],
+            4, LostFoundStatus.Missing, "Ash didn't come home after his morning walk. He is large, grey and very fluffy."),
+        ("lucas.meyer@email.com", "Waffles",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/A_dog_wrapped_up_into_a_blanket.jpg/500px-A_dog_wrapped_up_into_a_blanket.jpg"],
+            5, LostFoundStatus.Found, "Waffles ran off in the park, still wearing his blanket."),
+        ("emma.brooks@email.com", "Lemon",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Budgerigar_yellow.jpg/500px-Budgerigar_yellow.jpg"],
+            6, LostFoundStatus.Found, "Lemon flew out of the kitchen window. She is bright yellow and whistles a lot."),
+        ("priya.das@email.com", "Truffle",
+            ["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Dove_Longhaired_Syrian_Hamster.jpg/500px-Dove_Longhaired_Syrian_Hamster.jpg"],
+            7, LostFoundStatus.Missing, "Truffle escaped while we were moving house. She is tiny, grey and fast."),
+    ];
+
+    // separate from Seed for the same reason as SeedFundraisers
+    public static void SeedLostFound(AppDbContext db)
+    {
+        var emails = LostFoundRows.Select(row => row.Creator).ToList();
+        var users = db.Users.Where(u => emails.Contains(u.Email)).ToDictionary(u => u.Email);
+        if (users.Count < emails.Count) return;   // some of the test users were deleted
+
+        // one of these users having a post means that they were already added on an earlier run
+        var creatorIds = users.Values.Select(u => u.Id).ToList();
+        if (db.LostFoundPosts.Any(p => creatorIds.Contains(p.CreatorId))) return;
+
+        foreach (var row in LostFoundRows)
+        {
+            var creator = users[row.Creator];
+            var createdAt = DateTime.UtcNow.AddDays(-row.DaysAgo);
+            db.LostFoundPosts.Add(new LostFoundPost
+            {
+                CreatorId = creator.Id,
+                PetName = row.PetName,
+                Description = row.Description,
+                PhotoUrls = row.PhotoUrls.ToList(),
+                City = creator.City,
+                State = creator.State,
+                Country = creator.Country,
+                Status = row.Status,
+                LastSeen = DateOnly.FromDateTime(createdAt),
+                CreatedAt = createdAt,
+            });
+        }
+        db.SaveChanges();
+    }
+
     private static User MakeUser((string Email, string FirstName, string LastName) person, Random random)
     {
         var place = Pick(Places, random);

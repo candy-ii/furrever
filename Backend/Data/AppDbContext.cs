@@ -21,4 +21,5 @@ public class AppDbContext : DbContext
     public DbSet<Favourite> Favourites => Set<Favourite>();
     public DbSet<Fundraiser> Fundraisers => Set<Fundraiser>();
     public DbSet<Donation> Donations => Set<Donation>();
+    public DbSet<LostFoundPost> LostFoundPosts => Set<LostFoundPost>();
 }

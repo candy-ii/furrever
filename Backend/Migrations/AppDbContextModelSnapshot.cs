@@ -360,6 +360,57 @@ namespace Backend.Migrations
                     b.ToTable("Listings");
                 });
 
+            modelBuilder.Entity("Backend.Models.LostFoundPost", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatorId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("LastSeen")
+                        .HasColumnType("date");
+
+                    b.Property<string>("PetName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<List<string>>("PhotoUrls")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatorId");
+
+                    b.ToTable("LostFoundPosts");
+                });
+
             modelBuilder.Entity("Backend.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -395,6 +446,9 @@ namespace Backend.Migrations
                     b.Property<int?>("ListingId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("LostFoundPostId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("RecipientId")
                         .HasColumnType("integer");
 
@@ -412,6 +466,8 @@ namespace Backend.Migrations
                     b.HasIndex("FavouriteId");
 
                     b.HasIndex("ListingId");
+
+                    b.HasIndex("LostFoundPostId");
 
                     b.HasIndex("RecipientId");
 
@@ -645,6 +701,17 @@ namespace Backend.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("Backend.Models.LostFoundPost", b =>
+                {
+                    b.HasOne("Backend.Models.User", "Creator")
+                        .WithMany()
+                        .HasForeignKey("CreatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Creator");
+                });
+
             modelBuilder.Entity("Backend.Models.Notification", b =>
                 {
                     b.HasOne("Backend.Models.User", "Actor")
@@ -671,6 +738,11 @@ namespace Backend.Migrations
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("Backend.Models.LostFoundPost", "LostFoundPost")
+                        .WithMany()
+                        .HasForeignKey("LostFoundPostId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("Backend.Models.User", "Recipient")
                         .WithMany()
                         .HasForeignKey("RecipientId")
@@ -691,6 +763,8 @@ namespace Backend.Migrations
                     b.Navigation("Favourite");
 
                     b.Navigation("Listing");
+
+                    b.Navigation("LostFoundPost");
 
                     b.Navigation("Recipient");
 

@@ -50,6 +50,7 @@ using (var scope = app.Services.CreateScope())
     {
         DbSeeder.Seed(db);
         DbSeeder.SeedFundraisers(db);
+        DbSeeder.SeedLostFound(db);
     }
 
     // Seed one sample blog post so the blog page isn't empty on first run.

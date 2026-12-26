@@ -1,0 +1,77 @@
+/* a column that fills the height of its row, so that the contact buttons of neighbouring cards line up */
+:host {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* a square, like the photos on the listings page */
+.photos {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+/* object-fit crops the photo to fill its box instead of stretching it */
+.photos img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgb(128 128 128 / 60%);
+  color: white;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.left {
+  left: 8px;
+}
+
+.right {
+  right: 8px;
+}
+
+/* a red strip across the card, which is green once the pet is found */
+.status {
+  padding: 6px;
+  background: #d32f2f;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+}
+
+.status.found {
+  background: #2e7d32;
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* keeps the line breaks that the creator typed */
+.description {
+  white-space: pre-line;
+}
+
+/* the auto margin takes up all the free space above the button */
+.contact {
+  margin-top: auto;
+  padding: 8px;
+}

@@ -1,0 +1,22 @@
+/* the pet on the left and the buttons on the right */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.row img {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* takes up all the free space, which pushes the buttons to the right */
+.info {
+  flex: 1;
+}
+
+.error {
+  color: red;
+}

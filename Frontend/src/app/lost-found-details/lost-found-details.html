@@ -1,0 +1,19 @@
+@let p = post();
+<div class="photos">
+  <img [src]="p.photoUrls[photoIndex()]" [alt]="p.petName" />
+  @if (p.photoUrls.length > 1) {
+    <button class="arrow left" aria-label="Previous photo" (click)="movePhoto(-1)">‹</button>
+    <button class="arrow right" aria-label="Next photo" (click)="movePhoto(1)">›</button>
+  }
+</div>
+<div class="status" [class.found]="p.status === 'Found'">{{ p.status === 'Found' ? 'FOUND' : 'MISSING' }}</div>
+<div class="info">
+  <b>{{ p.petName }}</b>
+  <div>{{ p.city }}, {{ p.state }}, {{ p.country }}</div>
+  <div>Last Seen: {{ formatDate(p.lastSeen) }}</div>
+  <p class="description">{{ p.description }}</p>
+  <!-- hidden once the pet is found, and on the user's own posts, since they don't need to contact themselves -->
+  @if (p.status === 'Missing' && p.creatorId !== authApi.currentUser()?.id) {
+    <button class="contact" [routerLink]="['/profile', p.creatorId]">Contact</button>
+  }
+</div>

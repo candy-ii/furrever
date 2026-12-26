@@ -6,7 +6,7 @@ namespace Backend.Models;
 public class Notification
 {
     // the preset texts, one for each type of notification, where {actor} becomes the name of the user who caused it, {pet}
-    // becomes the pet's name, and {donor} and {amount} come from the donation, and where new ones must only be added at the end, since saved notifications
+    // becomes the pet's name, and {donor} and {amount} come from the donation, {city} comes from the lost and found post, and where new ones must only be added at the end, since saved notifications
     // remember their text by its position in this array
     public static readonly string[] Descriptions =
     [
@@ -20,6 +20,8 @@ public class Notification
         "{pet} is available again! Apply now!",
         "{pet}, one of your favourites, has been adopted!",
         "{actor} liked {pet}!",
+        "{pet} is missing in {city}! Please keep an eye out.",
+        "{pet} from {city} has been found! Thank you for looking out.",
     ];
 
     public int Id { get; set; }
@@ -34,8 +36,8 @@ public class Notification
     [DeleteBehavior(DeleteBehavior.SetNull)]
     public User? Actor { get; set; }
 
-    // what the notification is about, where only one of the five is filled in, and where deleting the application, reply,
-    // listing or favourite deletes the notification too, so that no notification is left about something that is gone
+    // what the notification is about, where only one of the six is filled in, and where deleting the application, reply,
+    // listing, favourite or post deletes the notification too, so that no notification is left about something that is gone
     public int? ApplicationId { get; set; }
     [DeleteBehavior(DeleteBehavior.Cascade)]
     public Application? Application { get; set; }
@@ -51,6 +53,10 @@ public class Notification
     public int? FavouriteId { get; set; }
     [DeleteBehavior(DeleteBehavior.Cascade)]
     public Favourite? Favourite { get; set; }
+
+    public int? LostFoundPostId { get; set; }
+    [DeleteBehavior(DeleteBehavior.Cascade)]
+    public LostFoundPost? LostFoundPost { get; set; }
 
     public int? DonationId { get; set; } // donations are never deleted, so this one needs no rule
     public Donation? Donation { get; set; }

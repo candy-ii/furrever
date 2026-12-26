@@ -17,6 +17,9 @@ import { FundraiserDetails } from './fundraiser-details/fundraiser-details';
 import { DonationCheckout } from './donation-checkout/donation-checkout';
 import { MyFundraisersPage } from './my-fundraisers-page/my-fundraisers-page';
 import { MyDonationsPage } from './my-donations-page/my-donations-page';
+import { LostFoundPage } from './lost-found-page/lost-found-page';
+import { LostFoundForm } from './lost-found-form/lost-found-form';
+import { MyLostFoundPage } from './my-lost-found-page/my-lost-found-page';
 import { NotificationPage } from './notification-page/notification-page';
 import { BlogList } from './blog-list/blog-list';
 import { BlogDetail } from './blog-detail/blog-detail';
@@ -48,6 +51,7 @@ export const routes: Routes = [
   { path: 'profile/:id/favourites', component: FavouritesPage },
   { path: 'profile/:id/fundraisers', component: MyFundraisersPage },
   { path: 'profile/:id/donations', component: MyDonationsPage },
+  { path: 'profile/:id/lost-found', component: MyLostFoundPage },
   { path: 'user/notifications', component: NotificationPage },
   // these two come before listings/:id for the same reason, so that "new" isn't treated as an id
   { path: 'listings/new', component: AdoptionListingForm },
@@ -61,6 +65,9 @@ export const routes: Routes = [
   { path: 'fundraisers', component: DonationPage },
   { path: 'fundraisers/new', component: FundraiserForm },
   { path: 'fundraisers/:id', component: FundraiserDetails, children: [{ path: 'donate', component: DonationCheckout }] },
+
+  { path: 'lost-found', component: LostFoundPage },
+  { path: 'lost-found/new', component: LostFoundForm },
 
   // Public blog pages (F18)
   { path: 'blog', component: BlogList },
