@@ -144,7 +144,7 @@ public class ListingController : ControllerBase
         listing.Sex = req.Sex!.Value;
         listing.AgeGroup = req.AgeGroup!.Value;
         listing.Age = EmptyToNull(req.Age);
-        listing.Description = req.Description.Trim();
+        listing.Description = req.Description?.Trim() ?? "";
         listing.Diet = req.Diet.Trim();
         listing.PhotoUrls = photoUrls;
         listing.ExtraInfo = EmptyToNull(req.ExtraInfo);
@@ -177,7 +177,7 @@ public record ListingRequest(
     [Required] Sex? Sex,
     [Required] AgeGroup? AgeGroup,
     string? Age,
-    [Required] string Description,
+    string? Description,
     [Required] string Diet,
     List<string>? PhotoUrls,
     string? ExtraInfo,

@@ -14,7 +14,8 @@ import {
 import { ActivatedRoute, Params, RouterLink, RouterOutlet } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ListingApi, Listing } from '../listing-api';
-import { errorMessage } from '../auth-api';
+import { AuthApi, errorMessage } from '../auth-api';
+import { ListingDetails } from '../listing-details/listing-details';
 import { SearchFilters } from '../search-filters/search-filters';
 
 @Component({
@@ -24,6 +25,7 @@ import { SearchFilters } from '../search-filters/search-filters';
   templateUrl: './listings-page.html',
 })
 export class ListingsPage implements OnInit, AfterViewInit, OnDestroy {
+  protected readonly authApi = inject(AuthApi);
   private readonly listingApi = inject(ListingApi);
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
@@ -64,6 +66,11 @@ export class ListingsPage implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.observer?.disconnect();
+  }
+
+  // runs when a popup opens, so that deleting its pet also removes the card from the grid behind it
+  protected watchPopup(popup: ListingDetails) {
+    popup.deleted.subscribe((id) => this.listings.update((shown) => shown.filter((l) => l.id !== id)));
   }
 
   // re-watches the marker once the page is drawn, since the observer only reports changes and the marker may already

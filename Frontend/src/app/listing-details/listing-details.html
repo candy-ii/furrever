@@ -20,13 +20,13 @@
       @if (message()) {
         <p>{{ message() }}</p>
       } @else if (listing(); as pet) {
-        <!-- "?? 'N/A'" shows N/A whenever an optional field was left empty (null) -->
+        <!-- "?? 'N/A'" shows N/A whenever an optional field was left empty (null), while description needs "||" since it is saved as empty text instead -->
         <p><b>Species:</b> {{ pet.otherSpecies ?? pet.species }}</p>
         <p><b>Breed:</b> {{ pet.breed ?? 'N/A' }}</p>
         <p><b>Sex:</b> {{ pet.sex }}</p>
         <p><b>Age group:</b> {{ pet.ageGroup === 'YoungAdult' ? 'Young adult' : pet.ageGroup }}</p>
         <p><b>Age:</b> {{ pet.age ?? 'N/A' }}</p>
-        <p><b>Description:</b> {{ pet.description }}</p>
+        <p><b>Description:</b> {{ pet.description || 'N/A' }}</p>
         <p><b>Diet:</b> {{ pet.diet }}</p>
         <p><b>Extra info:</b> {{ pet.extraInfo ?? 'N/A' }}</p>
       } @else {
@@ -34,9 +34,16 @@
       }
     </div>
 
-    @if (listing()) {
-      <!-- does nothing yet, until the application form exists -->
-      <button class="apply">Apply</button>
+    @if (listing(); as pet) {
+      <!-- owners get edit and delete instead of apply, since they wouldn't apply for their own pet -->
+      <div class="actions">
+        @if (pet.ownerId === authApi.currentUser()?.id) {
+          <button [routerLink]="['/listings', pet.id, 'edit']" queryParamsHandling="preserve">Edit</button>
+          <button (click)="deleteListing(pet.id)">Delete</button>
+        } @else {
+          <button (click)="apply()">Apply</button>
+        }
+      </div>
     }
   </div>
 </dialog>

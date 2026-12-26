@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthApi, SignupData, errorMessage } from '../auth-api';
 
 @Component({
@@ -12,6 +12,7 @@ import { AuthApi, SignupData, errorMessage } from '../auth-api';
 export class Signup {
   private readonly authApi = inject(AuthApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   // one object holding every field, which signup.html fills in through [(ngModel)]="form.email" and so on
   protected form: SignupData = {
@@ -29,7 +30,8 @@ export class Signup {
 
   submit() {
     this.authApi.signup(this.form).subscribe({
-      next: () => this.router.navigate(['/']),
+      // goes back to the page that sent the user here, or to the home page if there wasn't one
+      next: () => this.router.navigateByUrl(this.route.snapshot.queryParams['returnUrl'] ?? '/'),
       error: (err) => this.error.set(errorMessage(err)),
     });
   }

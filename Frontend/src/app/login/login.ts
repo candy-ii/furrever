@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthApi, errorMessage } from '../auth-api';
 
 @Component({
@@ -12,6 +12,7 @@ import { AuthApi, errorMessage } from '../auth-api';
 export class Login {
   private readonly authApi = inject(AuthApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   // filled in by [(ngModel)] in login.html as the user types
   protected email = '';
@@ -22,7 +23,8 @@ export class Login {
 
   submit() {
     this.authApi.login(this.email, this.password).subscribe({
-      next: () => this.router.navigate(['/']),
+      // goes back to the page that sent the user here, or to the home page if there wasn't one
+      next: () => this.router.navigateByUrl(this.route.snapshot.queryParams['returnUrl'] ?? '/'),
       error: (err) => this.error.set(errorMessage(err)),
     });
   }

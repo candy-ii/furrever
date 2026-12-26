@@ -1,3 +1,11 @@
+/* lines the button up with the right edge of the search bar and the grid */
+.create {
+  max-width: 1000px;
+  margin: 16px auto 0;
+  padding: 0 16px;
+  text-align: right;
+}
+
 /* three equal columns of cards, which drops to one column on phones below */
 .grid {
   display: grid;

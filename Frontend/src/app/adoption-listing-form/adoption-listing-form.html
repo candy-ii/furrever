@@ -1,1 +1,108 @@
-<p>adoption-listing-form works!</p>
+<!-- goes back to the pet's popup when editing, and to all the listings when creating -->
+<button [routerLink]="id === null ? ['/listings'] : ['/listings', id]" queryParamsHandling="preserve">← Back</button>
+<h2>{{ id === null ? 'New adoption listing' : 'Edit listing' }}</h2>
+
+@if (!authApi.currentUser()) {
+  <p>
+    Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to
+    {{ id === null ? 'create a listing' : 'edit this listing' }}.
+  </p>
+} @else if (ownerId() !== null && ownerId() !== authApi.currentUser()?.id) {
+  <!-- the backend refuses this too, so this only saves the user from filling in a form that can't be saved -->
+  <p class="error">Only the listing's owner can change it.</p>
+} @else {
+  @if (form(); as f) {
+    <form (ngSubmit)="save()">
+      <p>
+        Pet name <span class="error">*</span>: <input name="petName" [(ngModel)]="f.petName" />
+        @if (missing(f.petName)) {
+          <span class="error">This field is required.</span>
+        }
+      </p>
+      <p>
+        Type <span class="error">*</span>:
+        <select name="species" [(ngModel)]="f.species">
+          <option [ngValue]="null">Choose...</option>
+          <option value="Dog">Dog</option>
+          <option value="Cat">Cat</option>
+          <option value="Bird">Bird</option>
+          <option value="Rabbit">Rabbit</option>
+          <option value="Other">Other</option>
+        </select>
+        @if (missing(f.species)) {
+          <span class="error">This field is required.</span>
+        }
+      </p>
+      @if (f.species === 'Other') {
+        <p>
+          Which animal? <span class="error">*</span> <input name="otherSpecies" [(ngModel)]="f.otherSpecies" />
+          @if (missing(f.otherSpecies)) {
+            <span class="error">This field is required.</span>
+          }
+        </p>
+      }
+      <p>Breed (optional): <input name="breed" [(ngModel)]="f.breed" /></p>
+      <p>
+        Sex <span class="error">*</span>:
+        <select name="sex" [(ngModel)]="f.sex">
+          <option [ngValue]="null">Choose...</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Unknown">Unknown</option>
+        </select>
+        @if (missing(f.sex)) {
+          <span class="error">This field is required.</span>
+        }
+      </p>
+      <p>
+        Age group <span class="error">*</span>:
+        <select name="ageGroup" [(ngModel)]="f.ageGroup">
+          <option [ngValue]="null">Choose...</option>
+          <option value="Baby">Baby</option>
+          <option value="YoungAdult">Young adult</option>
+          <option value="Adult">Adult</option>
+          <option value="Senior">Senior</option>
+        </select>
+        @if (missing(f.ageGroup)) {
+          <span class="error">This field is required.</span>
+        }
+      </p>
+      <p>Exact age (optional): <input name="age" placeholder="1 year 2 months" [(ngModel)]="f.age" /></p>
+      <p>
+        <label>Description (optional): <textarea name="description" rows="4" [(ngModel)]="f.description"></textarea></label>
+      </p>
+      <p>
+        <label>Diet <span class="error">*</span>: <textarea name="diet" rows="2" [(ngModel)]="f.diet"></textarea></label>
+        @if (missing(f.diet)) {
+          <span class="error">This field is required.</span>
+        }
+      </p>
+      <p><label>Extra info (optional): <textarea name="extraInfo" rows="2" [(ngModel)]="f.extraInfo"></textarea></label></p>
+      <p>
+        Photo links <span class="error">*</span>:
+        @if (missing(photoLinks.join(''))) {
+          <span class="error">This field is required.</span>
+        }
+      </p>
+      @for (link of photoLinks; track $index) {
+        <div class="photo-row">
+          <div class="photo-link">
+            <input [name]="'photoLink' + $index" [attr.aria-label]="'Photo link ' + ($index + 1)" [(ngModel)]="photoLinks[$index]" />
+            <!-- type="button" keeps these buttons from saving the form, which is what buttons inside a form do by default -->
+            <button type="button" [attr.aria-label]="$index === 0 ? 'Clear photo link' : 'Remove photo link'" (click)="removePhoto($index)">✕</button>
+          </div>
+          <button type="button" aria-label="Move photo up" [disabled]="$first" (click)="movePhoto($index, -1)">↑</button>
+          <button type="button" aria-label="Move photo down" [disabled]="$last" (click)="movePhoto($index, 1)">↓</button>
+        </div>
+      }
+      <p><button type="button" (click)="addPhoto()">Click to add another photo (+)</button></p>
+      <button type="submit">Save</button>
+      <button type="button" routerLink="/listings" queryParamsHandling="preserve">Cancel</button>
+    </form>
+  } @else if (!error()) {
+    <p>Loading...</p>
+  }
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+}

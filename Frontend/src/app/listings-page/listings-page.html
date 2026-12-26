@@ -1,3 +1,13 @@
+<!-- everyone sees the button, but guests go to log in first and are then sent on to the form -->
+<div class="create">
+  <button
+    [routerLink]="authApi.currentUser() ? '/listings/new' : '/login'"
+    [queryParams]="authApi.currentUser() ? {} : { returnUrl: '/listings/new' }"
+  >
+    Create listing
+  </button>
+</div>
+
 <app-search-filters />
 
 <div class="grid">
@@ -18,7 +28,7 @@
 }
 
 <!-- the popup from listing-details renders here when the url is /listings/:id -->
-<router-outlet />
+<router-outlet (activate)="watchPopup($event)" />
 
 <!-- the marker that loads the next batch when scrolled into view, see listings-page.ts -->
 <div #marker class="marker"></div>

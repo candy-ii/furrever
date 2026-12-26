@@ -22,6 +22,13 @@ export interface Listing {
   createdAt: string;
 }
 
+// what the form sends when creating or editing a listing, where the three choices are null until something is picked
+export type ListingInput = Omit<Listing, 'id' | 'ownerId' | 'status' | 'createdAt' | 'species' | 'sex' | 'ageGroup'> & {
+  species: Listing['species'] | null;
+  sex: Listing['sex'] | null;
+  ageGroup: Listing['ageGroup'] | null;
+};
+
 // every call to the backend about listings lives here
 @Service()
 export class ListingApi {
@@ -35,5 +42,17 @@ export class ListingApi {
 
   getListing(id: number) {
     return this.http.get<Listing>(`/api/listing/${id}`);
+  }
+
+  createListing(data: ListingInput) {
+    return this.http.post<Listing>('/api/listing', data);
+  }
+
+  updateListing(id: number, data: ListingInput) {
+    return this.http.put<Listing>(`/api/listing/${id}`, data);
+  }
+
+  deleteListing(id: number) {
+    return this.http.delete(`/api/listing/${id}`);
   }
 }
