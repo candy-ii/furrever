@@ -22,7 +22,7 @@ public class Listing
     public string Diet { get; set; } = "";
     public List<string> PhotoUrls { get; set; } = new(); // at least one, which the controller checks
     public string? ExtraInfo { get; set; } // anything that isn't part of the description, like allergies or habits
-    public ListingStatus Status { get; set; } = ListingStatus.Active;
+    public ListingStatus Status { get; set; } = ListingStatus.Available;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -55,9 +55,10 @@ public enum AgeGroup
     Senior
 }
 
-// only Active exists for now, and more statuses will be added later
+// FR8: the owner switches between the two by hand, and only available pets are listed and can be applied for
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ListingStatus
 {
-    Active
+    Available,
+    Adopted
 }

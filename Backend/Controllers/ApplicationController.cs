@@ -25,6 +25,7 @@ public class ApplicationController : ControllerBase
         var listing = await _db.Listings.FindAsync(req.ListingId);
         if (listing == null) return NotFound("Listing not found.");
         if (listing.OwnerId == userId) return BadRequest("You can't apply for your own pet.");
+        if (listing.Status != ListingStatus.Available) return BadRequest("This pet has already been adopted.");
         if (await _db.Applications.AnyAsync(a => a.ListingId == listing.Id && a.ApplicantId == userId))
             return Conflict("You have already applied for this pet.");
 

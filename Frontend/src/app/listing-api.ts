@@ -17,7 +17,7 @@ export interface Listing {
   diet: string;
   photoUrls: string[];
   extraInfo: string | null;
-  status: 'Active';
+  status: 'Available' | 'Adopted';
   createdAt: string;
 }
 
@@ -54,6 +54,10 @@ export class ListingApi {
 
   updateListing(id: number, data: ListingInput) {
     return this.http.put<Listing>(`/api/listing/${id}`, data);
+  }
+
+  setStatus(id: number, status: Listing['status']) {
+    return this.http.put(`/api/listing/${id}/status`, { status });
   }
 
   deleteListing(id: number) {

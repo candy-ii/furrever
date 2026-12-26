@@ -1,0 +1,12 @@
+<!-- hidden from the owner, who can't favourite their own pet -->
+@if (listing().ownerId !== authApi.currentUser()?.id) {
+  <button (click)="click()">
+    @if (favouriteApi.isFavourite(listing().id)) {
+      ❤️ Liked
+    } @else if (explain() && authApi.currentUser()) {
+      🤍 Like to get notified on this fur baby's adoption status.
+    } @else {
+      🤍 Like
+    }
+  </button>
+}

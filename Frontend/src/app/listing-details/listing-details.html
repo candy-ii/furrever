@@ -37,11 +37,14 @@
     @if (listing(); as pet) {
       <!-- owners get edit and delete instead of apply, since they wouldn't apply for their own pet -->
       <div class="actions">
+        <app-favourite-button class="like" [listing]="pet" [explain]="true" />
         @if (pet.ownerId === authApi.currentUser()?.id) {
           <button [routerLink]="['/listings', pet.id, 'edit']" queryParamsHandling="preserve">Edit</button>
           <button (click)="deleteListing(pet.id)">Delete</button>
         } @else if (authApi.currentUser() && myApplication(); as application) {
           <button (click)="revoke(application.id)">Revoke Application</button>
+        } @else if (pet.status === 'Adopted') {
+          <button disabled>Adopted</button>
         } @else {
           <button (click)="apply(pet.id)">Apply</button>
         }

@@ -30,7 +30,7 @@
   background: white;
 }
 
-/* centers the box on phones instead, since it would go past the left edge of the screen from the bell */
+/* centres the box on phones instead, since it would go past the left edge of the screen from the bell */
 @media (max-width: 600px) {
   :host {
     position: static;

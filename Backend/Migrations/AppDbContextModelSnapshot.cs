@@ -157,6 +157,33 @@ namespace Backend.Migrations
                     b.ToTable("Donations");
                 });
 
+            modelBuilder.Entity("Backend.Models.Favourite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("UserId", "ListingId")
+                        .IsUnique();
+
+                    b.ToTable("Favourites");
+                });
+
             modelBuilder.Entity("Backend.Models.ForumCategory", b =>
                 {
                     b.Property<int>("Id")
@@ -356,11 +383,17 @@ namespace Backend.Migrations
                     b.Property<int?>("DonationId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("FavouriteId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Link")
                         .HasColumnType("text");
+
+                    b.Property<int?>("ListingId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("RecipientId")
                         .HasColumnType("integer");
@@ -375,6 +408,10 @@ namespace Backend.Migrations
                     b.HasIndex("ApplicationId");
 
                     b.HasIndex("DonationId");
+
+                    b.HasIndex("FavouriteId");
+
+                    b.HasIndex("ListingId");
 
                     b.HasIndex("RecipientId");
 
@@ -567,6 +604,25 @@ namespace Backend.Migrations
                     b.Navigation("Fundraiser");
                 });
 
+            modelBuilder.Entity("Backend.Models.Favourite", b =>
+                {
+                    b.HasOne("Backend.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Backend.Models.ForumThread", b =>
                 {
                     b.HasOne("Backend.Models.User", "Author")
@@ -605,6 +661,16 @@ namespace Backend.Migrations
                         .WithMany()
                         .HasForeignKey("DonationId");
 
+                    b.HasOne("Backend.Models.Favourite", "Favourite")
+                        .WithMany()
+                        .HasForeignKey("FavouriteId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Backend.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("Backend.Models.User", "Recipient")
                         .WithMany()
                         .HasForeignKey("RecipientId")
@@ -621,6 +687,10 @@ namespace Backend.Migrations
                     b.Navigation("Application");
 
                     b.Navigation("Donation");
+
+                    b.Navigation("Favourite");
+
+                    b.Navigation("Listing");
 
                     b.Navigation("Recipient");
 

@@ -13,8 +13,14 @@
     @for (listing of listings(); track listing.id) {
       <section class="listing">
         <div class="header">
-          <h3><a [routerLink]="['/listings', listing.id]">{{ listing.petName }}</a></h3>
+          <h3>
+            <a [routerLink]="['/listings', listing.id]">{{ listing.petName }}</a>
+            {{ listing.status === 'Adopted' ? '(Adopted)' : '' }}
+          </h3>
           <div class="buttons">
+            <button (click)="toggleStatus(listing)">
+              {{ listing.status === 'Available' ? 'Mark as Adopted' : 'Mark as Available' }}
+            </button>
             <button [routerLink]="['/listings', listing.id, 'edit']">Edit Listing</button>
             <button (click)="deleteListing(listing)">Delete Listing</button>
           </div>

@@ -94,8 +94,14 @@
 .actions {
   grid-area: actions;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 12px 16px;
+}
+
+/* a row of its own above the other buttons, which is empty for the owner */
+.like {
+  flex: 1 0 100%;
 }
 
 .actions button {

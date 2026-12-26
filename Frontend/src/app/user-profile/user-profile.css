@@ -18,7 +18,7 @@
   overflow: hidden;
 }
 
-/* centers the "no profile picture" text, while the picture itself covers the whole box */
+/* centres the "no profile picture" text, while the picture itself covers the whole box */
 .picture {
   position: relative;
   display: flex;

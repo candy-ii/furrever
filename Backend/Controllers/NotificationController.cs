@@ -27,6 +27,8 @@ public class NotificationController : ControllerBase
             .Include(n => n.Actor)
             .Include(n => n.Application!.Listing)
             .Include(n => n.Donation!.Fundraiser)
+            .Include(n => n.Listing)
+            .Include(n => n.Favourite!.Listing)
             .Where(n => n.RecipientId == userId)
             .OrderByDescending(n => n.CreatedAt)
             .ToListAsync();
@@ -38,7 +40,8 @@ public class NotificationController : ControllerBase
             ActorPictureUrl = n.Actor?.ProfilePictureUrl,
             Description = Notification.Descriptions[n.DescriptionIndex]
                 .Replace("{actor}", n.Actor?.FirstName ?? "Someone")
-                .Replace("{pet}", n.Application?.Listing.PetName ?? n.Donation?.Fundraiser.PetName)
+                .Replace("{pet}", n.Application?.Listing.PetName ?? n.Donation?.Fundraiser.PetName ??
+                    n.Listing?.PetName ?? n.Favourite?.Listing.PetName)
                 .Replace("{donor}", n.Donation?.DonorFirstName)
                 .Replace("{amount}", n.Donation?.Amount.ToString("$0.00", CultureInfo.InvariantCulture)),
             n.Link,

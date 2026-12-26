@@ -41,6 +41,16 @@ export class MyListingsPage implements OnInit {
     return this.applications()?.filter((a) => a.listingId === listingId) ?? [];
   }
 
+  // switches between available and adopted
+  protected toggleStatus(listing: Listing) {
+    const status = listing.status === 'Available' ? 'Adopted' : 'Available';
+    this.listingApi.setStatus(listing.id, status).subscribe({
+      next: () =>
+        this.listings.update((list) => list && list.map((l) => (l.id === listing.id ? { ...l, status } : l))),
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
   protected deleteListing(listing: Listing) {
     if (!confirm(`Delete ${listing.petName}'s listing and all its applications? This cannot be undone.`)) return;
     this.listingApi.deleteListing(listing.id).subscribe({

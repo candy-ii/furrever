@@ -10,6 +10,7 @@ import { AdoptionApplicationForm } from './adoption-application-form/adoption-ap
 import { ApplicationsPage } from './applications-page/applications-page';
 import { MyListingsPage } from './my-listings-page/my-listings-page';
 import { ApplicationDetails } from './application-details/application-details';
+import { FavouritesPage } from './favourites-page/favourites-page';
 import { DonationPage } from './donation-page/donation-page';
 import { FundraiserForm } from './fundraiser-form/fundraiser-form';
 import { FundraiserDetails } from './fundraiser-details/fundraiser-details';
@@ -44,6 +45,7 @@ export const routes: Routes = [
     component: MyListingsPage,
     children: [{ path: 'applications/:applicationId', component: ApplicationDetails }],
   },
+  { path: 'profile/:id/favourites', component: FavouritesPage },
   { path: 'profile/:id/fundraisers', component: MyFundraisersPage },
   { path: 'profile/:id/donations', component: MyDonationsPage },
   { path: 'user/notifications', component: NotificationPage },

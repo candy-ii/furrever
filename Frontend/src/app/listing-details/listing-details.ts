@@ -3,10 +3,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ListingApi, Listing } from '../listing-api';
 import { AuthApi, errorMessage } from '../auth-api';
 import { ApplicationApi } from '../application-api';
+import { FavouriteButton } from '../favourite-button/favourite-button';
 
 // the popup for /listings/:id, which shows on top of the listings page
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, FavouriteButton],
   selector: 'app-listing-details',
   styleUrl: './listing-details.css',
   templateUrl: './listing-details.html',

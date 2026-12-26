@@ -14,7 +14,7 @@ header div {
   justify-self: end;
 }
 
-/* centers the row of links under the header's line */
+/* centres the row of links under the header's line */
 nav.top-nav {
   display: flex;
   justify-content: center;

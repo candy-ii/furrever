@@ -17,9 +17,10 @@ import { ListingApi, Listing } from '../listing-api';
 import { AuthApi, errorMessage } from '../auth-api';
 import { ListingDetails } from '../listing-details/listing-details';
 import { SearchFilters } from '../search-filters/search-filters';
+import { FavouriteButton } from '../favourite-button/favourite-button';
 
 @Component({
-  imports: [RouterLink, RouterOutlet, SearchFilters],
+  imports: [RouterLink, RouterOutlet, SearchFilters, FavouriteButton],
   selector: 'app-listings-page',
   styleUrl: './listings-page.css',
   templateUrl: './listings-page.html',

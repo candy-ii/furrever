@@ -16,6 +16,21 @@
   padding: 0 16px;
 }
 
+/* holds a card and its like button, which sits next to the name but outside the link, so that clicking it doesn't open the pet */
+.cell {
+  position: relative;
+}
+
+/* covers the right side of the strip below the photo, which is the bottom 20% of the card */
+.like {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  height: 20%;
+  display: flex;
+  align-items: center;
+}
+
 /* a 4:5 card makes its top 80% exactly square, which is where the photo goes */
 .card {
   aspect-ratio: 4 / 5;
@@ -39,8 +54,7 @@
   height: 20%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0 12px;
+  padding: 0 100px 0 12px; /* the space on the right is for the like button */
   font-weight: bold;
 }
 

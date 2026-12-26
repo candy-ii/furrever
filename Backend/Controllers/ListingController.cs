@@ -18,13 +18,13 @@ public class ListingController : ControllerBase
 
     public ListingController(AppDbContext db) => _db = db;
 
-    // get /api/listing?skip=0&take=6, which returns one batch with the newest first, where skip is how many the page already shows,
+    // get /api/listing?skip=0&take=6, which returns one batch of available pets with the newest first, where skip is how many the page already shows,
     // and the rest are optional filters, such as &species=Dog&sex=Male&search=luna, where a listing has to match all that are given
     [HttpGet]
     public async Task<IActionResult> GetAll(
         string? search, Species? species, AgeGroup? ageGroup, Sex? sex, int skip = 0, int take = 6)
     {
-        IQueryable<Listing> query = _db.Listings;
+        var query = _db.Listings.Where(l => l.Status == ListingStatus.Available);
         if (species != null) query = query.Where(l => l.Species == species);
         if (ageGroup != null) query = query.Where(l => l.AgeGroup == ageGroup);
         if (sex != null) query = query.Where(l => l.Sex == sex);
@@ -106,10 +106,41 @@ public class ListingController : ControllerBase
 
         var error = CopyDetails(listing, req);
         if (error != null) return BadRequest(error);
-        if (req.Status != null) listing.Status = req.Status.Value;   // left out means it stays as it is
 
         await _db.SaveChangesAsync();
         return Ok(ToResponse(listing));
+    }
+
+    // put /api/listing/{id}/status, which also tells everyone who favourited the pet
+    [Authorize]
+    [HttpPut("{id:int}/status")]
+    public async Task<IActionResult> SetStatus(int id, ListingStatusRequest req)
+    {
+        var listing = await _db.Listings.FindAsync(id);
+        if (listing == null) return NotFound("Listing not found.");
+        if (listing.OwnerId != CurrentUserId())
+            return StatusCode(403, "Only the listing's owner can change its status.");
+        if (listing.Status == req.Status) return NoContent();   // so that it only notifies about real changes
+
+        listing.Status = req.Status!.Value;
+
+        // the notifications about the previous status aren't true anymore
+        _db.Notifications.RemoveRange(_db.Notifications.Where(n => n.ListingId == id));
+
+        // the number is the position of the text in Notification.Descriptions
+        var userIds = await _db.Favourites.Where(f => f.ListingId == id).Select(f => f.UserId).ToListAsync();
+        foreach (var userId in userIds)
+            _db.Notifications.Add(new Notification
+            {
+                RecipientId = userId,
+                ActorId = listing.OwnerId,
+                ListingId = id,
+                DescriptionIndex = listing.Status == ListingStatus.Available ? 7 : 8,
+                Link = $"/listings/{id}",
+            });
+
+        await _db.SaveChangesAsync();
+        return NoContent();
     }
 
     // delete /api/listing/{id}
@@ -162,8 +193,9 @@ public class ListingController : ControllerBase
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     // what the frontend gets back, where OwnerId lets it compare with the logged-in user to decide whether
-    // to show edit and delete buttons, and the applicants are left out on purpose
-    private static object ToResponse(Listing listing) => new
+    // to show edit and delete buttons, and the applicants are left out on purpose, while FavouriteController uses it too,
+    // which is why it isn't private
+    internal static object ToResponse(Listing listing) => new
     {
         listing.Id,
         listing.OwnerId,
@@ -185,5 +217,6 @@ public record ListingRequest(
     string? Description,
     [Required] string Diet,
     List<string>? PhotoUrls,
-    string? ExtraInfo,
-    ListingStatus? Status);   // ignored when creating, since a new listing always starts as Active
+    string? ExtraInfo);
+
+public record ListingStatusRequest([Required] ListingStatus? Status);   // "Available" or "Adopted"

@@ -17,6 +17,9 @@ public class Notification
         "{donor} has donated {amount} for {pet}!",
         "Your fundraiser goal for {pet} has been met!",
         "The fundraiser for {pet} met its goal! Thank you for your contribution.",
+        "{pet} is available again! Apply now!",
+        "{pet}, one of your favourites, has been adopted!",
+        "{actor} liked {pet}!",
     ];
 
     public int Id { get; set; }
@@ -31,8 +34,8 @@ public class Notification
     [DeleteBehavior(DeleteBehavior.SetNull)]
     public User? Actor { get; set; }
 
-    // what the notification is about, where only one of the three is filled in, and where deleting the application or the
-    // reply deletes the notification too, so that no notification is left about something that is gone
+    // what the notification is about, where only one of the five is filled in, and where deleting the application, reply,
+    // listing or favourite deletes the notification too, so that no notification is left about something that is gone
     public int? ApplicationId { get; set; }
     [DeleteBehavior(DeleteBehavior.Cascade)]
     public Application? Application { get; set; }
@@ -40,6 +43,14 @@ public class Notification
     public int? ReplyId { get; set; }
     [DeleteBehavior(DeleteBehavior.Cascade)]
     public Reply? Reply { get; set; }
+
+    public int? ListingId { get; set; }
+    [DeleteBehavior(DeleteBehavior.Cascade)]
+    public Listing? Listing { get; set; }
+
+    public int? FavouriteId { get; set; }
+    [DeleteBehavior(DeleteBehavior.Cascade)]
+    public Favourite? Favourite { get; set; }
 
     public int? DonationId { get; set; } // donations are never deleted, so this one needs no rule
     public Donation? Donation { get; set; }

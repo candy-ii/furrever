@@ -1,0 +1,6 @@
+/* as wide as the place it is put in */
+button {
+  width: 100%;
+  padding: 8px;
+  cursor: pointer;
+}

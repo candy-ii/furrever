@@ -1,0 +1,30 @@
+<button [routerLink]="['/profile', id]">← Back to profile</button>
+<h2>My Favourites</h2>
+
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your favourites.</p>
+} @else if (authApi.currentUser()?.id !== id) {
+  <p class="error">You can only see your own favourites.</p>
+} @else {
+  @if (favouriteApi.error()) {
+    <p class="error">{{ favouriteApi.error() }}</p>
+  }
+  @if (favouriteApi.favourites(); as list) {
+    <div class="grid">
+      @for (listing of list; track listing.id) {
+        <div class="cell">
+          <a class="card" [routerLink]="['/listings', listing.id]">
+            <img class="photo" [src]="listing.photoUrls[0]" [alt]="listing.petName" />
+            <div class="info">{{ listing.petName }}{{ listing.status === 'Adopted' ? ' (Adopted)' : '' }}</div>
+          </a>
+          <app-favourite-button class="like" [listing]="listing" />
+        </div>
+      }
+    </div>
+    @if (list.length === 0) {
+      <p class="note">You haven't favourited any pets yet. <a routerLink="/listings">Give a pet a home</a></p>
+    }
+  } @else if (!favouriteApi.error()) {
+    <p>Loading...</p>
+  }
+}

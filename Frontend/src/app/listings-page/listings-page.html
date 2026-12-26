@@ -13,10 +13,13 @@
 <div class="grid">
   @for (listing of listings(); track listing.id) {
     <!-- each card is the first photo on top and a strip with the pet's name below it -->
-    <a class="card" [routerLink]="['/listings', listing.id]" queryParamsHandling="preserve">
-      <img class="photo" [src]="listing.photoUrls[0]" [alt]="listing.petName" />
-      <div class="info">{{ listing.petName }}</div>
-    </a>
+    <div class="cell">
+      <a class="card" [routerLink]="['/listings', listing.id]" queryParamsHandling="preserve">
+        <img class="photo" [src]="listing.photoUrls[0]" [alt]="listing.petName" />
+        <div class="info">{{ listing.petName }}</div>
+      </a>
+      <app-favourite-button class="like" [listing]="listing" />
+    </div>
   }
 </div>
 

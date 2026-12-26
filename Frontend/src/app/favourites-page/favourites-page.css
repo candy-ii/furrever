@@ -1,0 +1,68 @@
+/* everything here matches listings-page.css, so that the two pages look the same */
+
+/* three equal columns of cards, which drops to one column on phones below */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 1000px;
+  margin: 16px auto;
+  padding: 0 16px;
+}
+
+/* holds a card and its like button, which sits next to the name but outside the link, so that clicking it doesn't open the pet */
+.cell {
+  position: relative;
+}
+
+/* covers the right side of the strip below the photo, which is the bottom 20% of the card */
+.like {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  height: 20%;
+  display: flex;
+  align-items: center;
+}
+
+/* a 4:5 card makes its top 80% exactly square, which is where the photo goes */
+.card {
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* object-fit crops the photo to fill its box instead of stretching it */
+.photo {
+  height: 80%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.info {
+  height: 20%;
+  display: flex;
+  align-items: center;
+  padding: 0 100px 0 12px; /* the space on the right is for the like button */
+  font-weight: bold;
+}
+
+.note {
+  text-align: center;
+}
+
+.error {
+  color: red;
+}
+
+/* the same 600px as the listings page */
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
