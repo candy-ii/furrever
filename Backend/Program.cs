@@ -1,3 +1,4 @@
+using Backend.Controllers;
 using Backend.Data;
 using Backend.Models;
 using DotNetEnv;
@@ -11,6 +12,7 @@ Env.Load();
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR();   // live chat messages
 builder.Services.AddOpenApi();
 
 // --- Login (cookies) --------------------------------------------------------
@@ -127,5 +129,6 @@ app.UseAuthentication();   // reads the login cookie on each request
 app.UseAuthorization();    // enforces [Authorize]
 
 app.MapControllers();
+app.MapHub<ChatHub>("/api/chathub");   // the address the frontend connects to for live chat messages
 
 app.Run();

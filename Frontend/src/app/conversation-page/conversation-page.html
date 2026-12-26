@@ -1,0 +1,39 @@
+<button routerLink="/messages">← All chats</button>
+
+@if (!authApi.currentUser()) {
+  <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see this chat.</p>
+} @else {
+  @if (conversation(); as c) {
+    <h2>
+      @if (c.user.isDeleted) {
+        {{ c.user.name }}
+      } @else {
+        <a [routerLink]="['/profile', c.user.id]">{{ c.user.name }}</a>
+      }
+    </h2>
+
+    <div #list class="messages">
+      @for (m of c.messages; track m.id) {
+        <div class="message" [class.mine]="m.senderId !== c.user.id">
+          {{ m.text }}
+          <small>{{ m.sentAt | date: 'd MMM, h:mm a' }}</small>
+        </div>
+      } @empty {
+        <p>No messages yet.</p>
+      }
+    </div>
+
+    <!-- nobody would get the message when the other person has deleted their account -->
+    @if (!c.user.isDeleted) {
+      <form (ngSubmit)="send(c.user.id)">
+        <input name="text" autocomplete="off" maxlength="1000" placeholder="Write a message..." [(ngModel)]="text" />
+        <button type="submit">Send</button>
+      </form>
+    }
+  } @else if (!error()) {
+    <p>Loading...</p>
+  }
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+}

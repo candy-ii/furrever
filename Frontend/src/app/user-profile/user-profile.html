@@ -3,9 +3,12 @@
     <p>
       {{ message() }}
       @if (loginNeeded()) {
-        <a routerLink="/login">Log in</a> to view.
+        <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">Log in</a> to view.
       }
     </p>
+    @if (privateId(); as id) {
+      <button [routerLink]="['/messages', id]">Message</button>
+    }
   </div>
 } @else if (ownProfile(); as p) {
   <div class="profile">
@@ -56,6 +59,7 @@
       <p><b>Number of animals:</b> {{ p.numberOfAnimals ?? 'N/A' }}</p>
       <p><b>Animal types:</b> {{ p.animalTypes.length ? p.animalTypes.join(', ') : 'N/A' }}</p>
       <p><b>Looking to adopt:</b> {{ p.lookingToAdopt ? 'Yes' : 'No' }}</p>
+      <button class="edit" [routerLink]="['/messages', p.id]">Message</button>
     </div>
   </div>
 } @else {

@@ -20,6 +20,8 @@ import { MyDonationsPage } from './my-donations-page/my-donations-page';
 import { LostFoundPage } from './lost-found-page/lost-found-page';
 import { LostFoundForm } from './lost-found-form/lost-found-form';
 import { MyLostFoundPage } from './my-lost-found-page/my-lost-found-page';
+import { InboxPage } from './inbox-page/inbox-page';
+import { ConversationPage } from './conversation-page/conversation-page';
 import { NotificationPage } from './notification-page/notification-page';
 import { BlogList } from './blog-list/blog-list';
 import { BlogDetail } from './blog-detail/blog-detail';
@@ -65,6 +67,9 @@ export const routes: Routes = [
   { path: 'fundraisers', component: DonationPage },
   { path: 'fundraisers/new', component: FundraiserForm },
   { path: 'fundraisers/:id', component: FundraiserDetails, children: [{ path: 'donate', component: DonationCheckout }] },
+
+  { path: 'messages', component: InboxPage },
+  { path: 'messages/:userId', component: ConversationPage },
 
   { path: 'lost-found', component: LostFoundPage },
   { path: 'lost-found/new', component: LostFoundForm },

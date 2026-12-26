@@ -1,0 +1,88 @@
+/* lets the box position itself from the button */
+:host {
+  display: inline-block;
+  position: relative;
+}
+
+/* the number of unread messages, which is hidden when there are none */
+.badge {
+  background: #d32f2f;
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* floats over the page below the button */
+.box {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  width: 300px;
+  max-height: 60vh;
+  margin-top: 8px;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+}
+
+/* centres the box on phones instead, since it would go past the left edge of the screen from the button */
+@media (max-width: 600px) {
+  :host {
+    position: static;
+  }
+
+  .box {
+    left: 0;
+    margin: 8px auto 0;
+  }
+}
+
+/* the whole row is a link, with the picture on the left and the text on the right */
+.chat {
+  display: flex;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* chats with messages that haven't been read yet stand out */
+.unread {
+  font-weight: bold;
+}
+
+/* cuts long messages off after one line with "..." */
+.text {
+  min-width: 0;
+}
+
+.text small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a round picture, which stays a plain grey circle when the user has none */
+.picture {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ccc;
+  overflow: hidden;
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.error {
+  color: red;
+}

@@ -120,6 +120,11 @@ public class ProfileController : ControllerBase
         var fundraisers = await _db.Fundraisers.Where(f => f.CreatorId == user.Id).ToListAsync();
         foreach (var fundraiser in fundraisers) fundraiser.IsOpen = false;
 
+        // conversations stay for the other person, and are only deleted once both of them have deleted their accounts
+        _db.Conversations.RemoveRange(_db.Conversations.Where(c =>
+            (c.User1Id == user.Id && !_db.Users.Any(u => u.Id == c.User2Id)) ||
+            (c.User2Id == user.Id && !_db.Users.Any(u => u.Id == c.User1Id))));
+
         _db.Users.Remove(user);
         await _db.SaveChangesAsync();
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

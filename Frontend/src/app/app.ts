@@ -2,10 +2,11 @@ import { Component, OnInit, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthApi } from './auth-api';
 import { NotificationApi } from './notification-api';
+import { ChatDropdown } from './chat-dropdown/chat-dropdown';
 import { NotificationDropdown } from './notification-dropdown/notification-dropdown';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, NotificationDropdown],
+  imports: [RouterOutlet, RouterLink, ChatDropdown, NotificationDropdown],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

@@ -1,0 +1,47 @@
+/* the only part that scrolls, so that the box for typing always stays in view */
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 55vh;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+/* the other person's messages are grey and on the left */
+.message {
+  align-self: flex-start;
+  max-width: 70%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eee;
+  overflow-wrap: anywhere;
+}
+
+/* the user's own messages are blue and on the right */
+.mine {
+  align-self: flex-end;
+  background: #cfe3ff;
+}
+
+.message small {
+  display: block;
+  color: #555;
+}
+
+form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+form input {
+  flex: 1;
+  padding: 8px;
+}
+
+.error {
+  color: red;
+}
