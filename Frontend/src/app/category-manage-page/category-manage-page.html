@@ -1,0 +1,55 @@
+<div class="cat-page">
+  <a routerLink="/admin" class="back-link">← Back to Admin Dashboard</a>
+
+  <h1>Manage Forum Categories</h1>
+  <p class="subtitle">Create or remove categories used across the community forum</p>
+
+  @if (errorMsg()) {
+    <p class="error-banner">{{ errorMsg() }}</p>
+  }
+
+  <form (ngSubmit)="createCategory()" class="cat-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="catName">Category Name</label>
+        <input
+          id="catName"
+          type="text"
+          [(ngModel)]="name"
+          name="name"
+          placeholder="e.g. Training & Behavior"
+          required
+        />
+      </div>
+      <div class="form-group">
+        <label for="catDesc">Description</label>
+        <input
+          id="catDesc"
+          type="text"
+          [(ngModel)]="description"
+          name="description"
+          placeholder="Short description (optional)"
+        />
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Adding…' : '+ Add Category' }}
+    </button>
+  </form>
+
+  <div class="cat-list">
+    @for (cat of categories(); track cat.id) {
+      <div class="cat-card">
+        <div>
+          <h3>{{ cat.name }}</h3>
+          @if (cat.description) {
+            <p>{{ cat.description }}</p>
+          }
+        </div>
+        <button type="button" class="btn btn-delete" (click)="deleteCategory(cat)">Delete</button>
+      </div>
+    } @empty {
+      <p class="empty">No forum categories yet.</p>
+    }
+  </div>
+</div>

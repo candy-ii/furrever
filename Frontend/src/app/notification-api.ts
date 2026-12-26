@@ -8,6 +8,7 @@ export interface AppNotification {
   actorId: number;
   actorPictureUrl: string | null;
   description: string;
+  link: string | null; // the page that clicking it opens
   createdAt: string;
   isRead: boolean;
 }
@@ -35,6 +36,13 @@ export class NotificationApi {
     this.http.put(`/api/notification/${id}/read`, {}).subscribe({
       next: () =>
         this.notifications.update((list) => list && list.map((n) => (n.id === id ? { ...n, isRead: true } : n))),
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  markAllAsRead() {
+    this.http.put('/api/notification/read-all', {}).subscribe({
+      next: () => this.notifications.update((list) => list && list.map((n) => ({ ...n, isRead: true }))),
       error: (err) => this.error.set(errorMessage(err)),
     });
   }

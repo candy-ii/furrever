@@ -4,3 +4,13 @@ GET {{Backend_HostAddress}}/api/listing
 Accept: application/json
 
 ###
+
+GET {{Backend_HostAddress}}/api/blog
+Accept: application/json
+
+###
+
+GET {{Backend_HostAddress}}/api/thread
+Accept: application/json
+
+###

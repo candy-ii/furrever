@@ -8,6 +8,15 @@ import { ListingDetails } from './listing-details/listing-details';
 import { AdoptionListingForm } from './adoption-listing-form/adoption-listing-form';
 import { AdoptionApplicationForm } from './adoption-application-form/adoption-application-form';
 import { NotificationPage } from './notification-page/notification-page';
+import { BlogList } from './blog-list/blog-list';
+import { BlogDetail } from './blog-detail/blog-detail';
+import { BlogEditor } from './blog-editor/blog-editor';
+import { ForumPage } from './forum-page/forum-page';
+import { ThreadForm } from './thread-form/thread-form';
+import { ThreadPage } from './thread-page/thread-page';
+import { AdminDashboard } from './admin-dashboard/admin-dashboard';
+import { CategoryManagePage } from './category-manage-page/category-manage-page';
+import { ModerationQueue } from './moderation-queue/moderation-queue';
 
 // each entry says which page is shown inside <router-outlet /> for which url
 export const routes: Routes = [
@@ -26,4 +35,23 @@ export const routes: Routes = [
   { path: 'listings/:id/apply', component: AdoptionApplicationForm },
   // the child shows inside the listings page's own <router-outlet />, so the list stays open behind the popup
   { path: 'listings', component: ListingsPage, children: [{ path: ':id', component: ListingDetails }] },
+
+  // Public blog pages (F18)
+  { path: 'blog', component: BlogList },
+  { path: 'blog/:id', component: BlogDetail },
+
+  // Admin blog management (F18)
+  { path: 'admin/blog/new', component: BlogEditor },
+  { path: 'admin/blog/edit/:id', component: BlogEditor },
+
+  // Forum threads & replies (FR10 & FR11)
+  { path: 'forum', component: ForumPage },
+  { path: 'forum/new', component: ThreadForm },
+  { path: 'forum/edit/:id', component: ThreadForm },
+  { path: 'forum/:id', component: ThreadPage },
+
+  // Admin dashboard, categories, & moderation (FR19 & FR20)
+  { path: 'admin', component: AdminDashboard },
+  { path: 'admin/categories', component: CategoryManagePage },
+  { path: 'admin/moderation', component: ModerationQueue },
 ];

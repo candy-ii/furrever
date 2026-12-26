@@ -1,0 +1,104 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p class="subtitle">Site overview, moderation alerts, and quick management tools</p>
+    </div>
+    <div class="quick-links">
+      <a routerLink="/admin/moderation" class="btn btn-primary">Moderation Queue</a>
+      <a routerLink="/admin/categories" class="btn btn-secondary">Forum Categories</a>
+      <a routerLink="/admin/blog/new" class="btn btn-secondary">+ New Blog Post</a>
+    </div>
+  </div>
+
+  @if (summary(); as s) {
+    <!-- Live Site Statistics -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-value">{{ s.totalUsers }}</span>
+        <span class="stat-label">Registered Users</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ s.totalListings }}</span>
+        <span class="stat-label">Pet Listings</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ s.totalForumThreads }}</span>
+        <span class="stat-label">Forum Threads</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ s.totalReplies }}</span>
+        <span class="stat-label">Forum Replies</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ s.totalBlogPosts }}</span>
+        <span class="stat-label">Blog Posts</span>
+      </div>
+      <div class="stat-card highlight">
+        <span class="stat-value">{{ s.openReportsCount }}</span>
+        <span class="stat-label">Open Reports</span>
+      </div>
+
+      <!-- Placeholder stats for partner features (FR7, FR16, FR17) -->
+      <div class="stat-card placeholder">
+        <span class="stat-value">{{ s.totalApplications }}</span>
+        <span class="stat-label">Applications (FR7)</span>
+      </div>
+      <div class="stat-card placeholder">
+        <span class="stat-value">{{ s.pendingFundraisersCount }}</span>
+        <span class="stat-label">Pending Fundraisers (FR17)</span>
+      </div>
+      <div class="stat-card placeholder">
+        <span class="stat-value">${{ s.totalDonationsAmount }}</span>
+        <span class="stat-label">Total Donations (FR16/17)</span>
+      </div>
+    </section>
+
+    <!-- Pending Items -->
+    <div class="pending-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Open Reports</h2>
+          <a routerLink="/admin/moderation" class="panel-link">Open Queue →</a>
+        </div>
+
+        @for (r of s.pendingReports; track r.id) {
+          <div class="pending-item">
+            <div>
+              <strong>{{ r.targetType }} #{{ r.targetId }}</strong>
+              <span class="by">reported by {{ r.reporterName }}</span>
+              <p class="reason">{{ r.reason }}</p>
+            </div>
+            <span class="time">{{ r.createdAt | date: 'shortDate' }}</span>
+          </div>
+        } @empty {
+          <p class="empty-panel">No open reports right now.</p>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Fundraisers Awaiting Approval</h2>
+          <span class="pending-tag">FR17</span>
+        </div>
+
+        @for (f of s.pendingFundraisers; track f.id) {
+          <div class="pending-item">
+            <div>
+              <strong>{{ f.title }}</strong>
+              <span class="by">by {{ f.creatorName }}</span>
+            </div>
+            <span class="time">${{ f.goalAmount }}</span>
+          </div>
+        } @empty {
+          <p class="empty-panel">
+            No pending fundraisers (wired and ready for FR17 integration in
+            <code>AdminDashboardController</code>).
+          </p>
+        }
+      </section>
+    </div>
+  } @else {
+    <p class="loading">Loading dashboard statistics…</p>
+  }
+</div>

@@ -4,6 +4,16 @@
   position: relative;
 }
 
+/* the number of unread notifications, which is hidden when there are none */
+.badge {
+  background: #d32f2f;
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 /* floats over the page below the bell, and scrolls when there are many notifications */
 .box {
   position: absolute;

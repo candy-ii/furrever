@@ -1,15 +1,70 @@
+using System.Security.Claims;
+using Backend.Data;
 using Backend.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Controllers;
 
+// every endpoint here needs a login and only ever works on the logged-in user's own notifications
 [ApiController]
 [Authorize]
 [Route("api/[controller]")]   // becomes /api/notification
 public class NotificationController : ControllerBase
 {
-    // get /api/notification, which is always empty for now, since nothing sends or saves notifications yet
+    private readonly AppDbContext _db;
+
+    public NotificationController(AppDbContext db) => _db = db;
+
+    // get /api/notification, with the newest first
     [HttpGet]
-    public IActionResult GetAll() => Ok(Array.Empty<Notification>());
+    public async Task<IActionResult> GetAll()
+    {
+        var userId = CurrentUserId();
+        var notifications = await _db.Notifications
+            .Include(n => n.Actor)
+            .Where(n => n.RecipientId == userId)
+            .OrderByDescending(n => n.CreatedAt)
+            .ToListAsync();
+
+        return Ok(notifications.Select(n => new
+        {
+            n.Id,
+            n.ActorId,
+            ActorPictureUrl = n.Actor.ProfilePictureUrl,
+            Description = $"{n.Actor.FirstName} {Notification.Descriptions[n.DescriptionIndex]}",
+            n.Link,
+            n.CreatedAt,
+            n.IsRead,
+        }));
+    }
+
+    // put /api/notification/{id}/read
+    [HttpPut("{id:int}/read")]
+    public async Task<IActionResult> MarkAsRead(int id)
+    {
+        var userId = CurrentUserId();
+        var notification = await _db.Notifications.FirstOrDefaultAsync(n => n.Id == id && n.RecipientId == userId);
+        if (notification == null) return NotFound("Notification not found.");
+
+        notification.IsRead = true;
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    // put /api/notification/read-all
+    [HttpPut("read-all")]
+    public async Task<IActionResult> MarkAllAsRead()
+    {
+        var userId = CurrentUserId();
+        var unread = await _db.Notifications.Where(n => n.RecipientId == userId && !n.IsRead).ToListAsync();
+        foreach (var n in unread) n.IsRead = true;
+
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    // reads the user's id from the login cookie
+    private int CurrentUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }

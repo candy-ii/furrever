@@ -15,10 +15,23 @@ header div {
 }
 
 /* centers the row of links under the header's line */
-nav {
+nav.top-nav {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 24px;
+  flex-wrap: wrap;
+  padding: 0.5rem 1rem;
+}
+
+nav.top-nav a {
+  text-decoration: none;
+  color: #444;
+  font-weight: 500;
+}
+
+nav.top-nav a:hover {
+  color: #6d4aff;
 }
 
 /* stacks the logo and links on phones, using the same 600px as the listings page */

@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NotificationApi } from '../notification-api';
@@ -15,6 +15,11 @@ export class NotificationDropdown {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly notificationApi = inject(NotificationApi);
   protected readonly open = signal(false);
+
+  // the number on the bell, which updates by itself whenever the shared list changes
+  protected readonly unreadCount = computed(
+    () => this.notificationApi.notifications()?.filter((n) => !n.isRead).length ?? 0,
+  );
 
   // loads again each time the box opens, so that it shows the newest notifications
   protected toggle() {

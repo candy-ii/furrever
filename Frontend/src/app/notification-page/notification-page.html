@@ -6,6 +6,9 @@
     <p class="error">{{ notificationApi.error() }}</p>
   }
   @if (notificationApi.notifications(); as list) {
+    @if (hasUnread()) {
+      <p><button (click)="notificationApi.markAllAsRead()">Mark all as read</button></p>
+    }
     @for (n of list; track n.id) {
       <div class="notification">
         <div class="picture">
@@ -14,7 +17,13 @@
           }
         </div>
         <div>
-          <div>{{ n.description }}</div>
+          <div>
+            @if (n.link) {
+              <a [routerLink]="n.link">{{ n.description }}</a>
+            } @else {
+              {{ n.description }}
+            }
+          </div>
           <small>{{ n.createdAt | date: 'medium' }}</small>
           @if (!n.isRead) {
             <div><button (click)="notificationApi.markAsRead(n.id)">Mark as Read</button></div>
