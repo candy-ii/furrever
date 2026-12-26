@@ -27,8 +27,18 @@ export class Signup {
   };
 
   protected readonly error = signal('');
+  protected readonly triedToSubmit = signal(false); // keeps the form from showing errors before sign up is clicked
+
+  // whether to show "This field is required." next to a field
+  protected missing(value: string) {
+    return this.triedToSubmit() && !value.trim();
+  }
 
   submit() {
+    this.triedToSubmit.set(true);
+    this.error.set('');
+    if (Object.values(this.form).some((value) => this.missing(value))) return;
+
     this.authApi.signup(this.form).subscribe({
       // goes back to the page that sent the user here, or to the home page if there wasn't one
       next: () => this.router.navigateByUrl(this.route.snapshot.queryParams['returnUrl'] ?? '/'),

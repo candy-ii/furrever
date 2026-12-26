@@ -10,13 +10,48 @@
   <!-- section 1: profile info -->
   <h3>Profile info</h3>
   <form (ngSubmit)="saveInfo()">
-    <p>Email: <input name="email" type="email" [(ngModel)]="f.email" /></p>
-    <p>First name: <input name="firstName" [(ngModel)]="f.firstName" /></p>
-    <p>Last name: <input name="lastName" [(ngModel)]="f.lastName" /></p>
-    <p>Date of birth: <input name="dateOfBirth" type="date" [(ngModel)]="f.dateOfBirth" /></p>
-    <p>City: <input name="city" [(ngModel)]="f.city" /></p>
-    <p>State: <input name="state" [(ngModel)]="f.state" /></p>
-    <p>Country: <input name="country" [(ngModel)]="f.country" /></p>
+    <p>
+      Email: <input name="email" type="email" [(ngModel)]="f.email" />
+      @if (missing(f.email)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    <p>
+      First name: <input name="firstName" [(ngModel)]="f.firstName" />
+      @if (missing(f.firstName)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    <p>
+      Last name: <input name="lastName" [(ngModel)]="f.lastName" />
+      @if (missing(f.lastName)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    <p>
+      Date of birth: <input name="dateOfBirth" type="date" [(ngModel)]="f.dateOfBirth" />
+      @if (missing(f.dateOfBirth)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    <p>
+      City: <input name="city" [(ngModel)]="f.city" />
+      @if (missing(f.city)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    <p>
+      State: <input name="state" [(ngModel)]="f.state" />
+      @if (missing(f.state)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
+    <p>
+      Country: <input name="country" [(ngModel)]="f.country" />
+      @if (missing(f.country)) {
+        <span class="error">This field is required.</span>
+      }
+    </p>
     <p>Address: <input name="address" [(ngModel)]="f.address" /></p>
     <p>Profile picture URL: <input name="profilePictureUrl" [(ngModel)]="f.profilePictureUrl" /></p>
     <p>Number of animals: <input name="numberOfAnimals" type="number" min="0" [(ngModel)]="f.numberOfAnimals" /></p>

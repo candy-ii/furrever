@@ -102,8 +102,8 @@ public class AuthController : ControllerBase
 
 // The JSON the frontend sends. Invalid input gets an automatic 400 error.
 public record RegisterRequest(
-    [Required, EmailAddress] string Email,
-    [Required, MinLength(8)] string Password,
+    [Required, EmailAddress(ErrorMessage = "Please enter a valid email address.")] string Email,
+    [Required, MinLength(8, ErrorMessage = "The password must be at least 8 characters long.")] string Password,
     [Required] string FirstName,
     [Required] string LastName,
     [Required, MinimumAge(13)] DateOnly? DateOfBirth,

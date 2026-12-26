@@ -20,6 +20,7 @@ export class EditProfileForm implements OnInit {
   protected myId = 0; // used by the cancel link to go back to your own profile
   protected animalTypesText = ''; // typed as "Dog, Cat" and turned into a list when saving
   protected readonly infoError = signal('');
+  protected readonly triedToSave = signal(false); // keeps the form from showing errors before save is clicked
 
   // section 2: password
   protected passwordForm = { currentPassword: '', newPassword: '' };
@@ -42,9 +43,21 @@ export class EditProfileForm implements OnInit {
     });
   }
 
+  // whether to show "This field is required." next to a field
+  protected missing(value: string) {
+    return this.triedToSave() && !value.trim();
+  }
+
   saveInfo() {
+    this.triedToSave.set(true);
+    this.infoError.set('');
+
+    const form = this.form()!;
+    const required = [form.email, form.firstName, form.lastName, form.dateOfBirth, form.city, form.state, form.country];
+    if (required.some((value) => this.missing(value))) return;
+
     const data: ProfileUpdate = {
-      ...this.form()!,
+      ...form,
       animalTypes: this.animalTypesText
         .split(',')
         .map((type) => type.trim())

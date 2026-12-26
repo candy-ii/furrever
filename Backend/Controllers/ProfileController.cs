@@ -161,7 +161,7 @@ public class ProfileController : ControllerBase
 
 // the json the frontend sends, where invalid input gets an automatic 400 error
 public record UpdateProfileRequest(
-    [Required, EmailAddress] string Email,
+    [Required, EmailAddress(ErrorMessage = "Please enter a valid email address.")] string Email,
     [Required] string FirstName,
     [Required] string LastName,
     [Required, MinimumAge(13)] DateOnly? DateOfBirth,
@@ -170,15 +170,15 @@ public record UpdateProfileRequest(
     [Required] string Country,
     string? Address,
     string? ProfilePictureUrl,
-    [Range(0, int.MaxValue)] int? NumberOfAnimals,
+    [Range(0, int.MaxValue, ErrorMessage = "The number of animals can't be negative.")] int? NumberOfAnimals,
     List<string>? AnimalTypes,
     bool LookingToAdopt,
     [Required] ProfileVisibility? Visibility,
     string? CurrentPassword);   // only needed when the email changes
 
 public record ChangePasswordRequest(
-    [Required] string CurrentPassword,
-    [Required, MinLength(8)] string NewPassword);
+    [Required(ErrorMessage = "Please enter your current password.")] string CurrentPassword,
+    [Required(ErrorMessage = "Please enter a new password."), MinLength(8, ErrorMessage = "The password must be at least 8 characters long.")] string NewPassword);
 
 public record DeleteAccountRequest(
-    [Required] string CurrentPassword);
+    [Required(ErrorMessage = "Please enter your current password.")] string CurrentPassword);
