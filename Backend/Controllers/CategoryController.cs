@@ -1,5 +1,6 @@
 using Backend.Data;
 using Backend.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +22,7 @@ public class CategoryController : ControllerBase
             .ToListAsync();
 
     // POST /api/category — create a new forum category (Admin, FR19).
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<ForumCategory>> Create([FromBody] CategoryRequest req)
     {
@@ -48,6 +50,7 @@ public class CategoryController : ControllerBase
     }
 
     // DELETE /api/category/{id} — delete a forum category (Admin, FR19).
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

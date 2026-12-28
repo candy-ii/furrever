@@ -16,6 +16,7 @@ public class ReportController : ControllerBase
     public ReportController(AppDbContext db) => _db = db;
 
     // GET /api/report — list all reports with a preview of the reported content (FR19).
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<object>>> GetAll()
     {
@@ -134,6 +135,7 @@ public class ReportController : ControllerBase
     }
 
     // PUT /api/report/{id}/dismiss — Admin dismisses a report without deleting content (FR19).
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}/dismiss")]
     public async Task<IActionResult> Dismiss(int id)
     {
@@ -146,6 +148,7 @@ public class ReportController : ControllerBase
     }
 
     // DELETE /api/report/{id}/content — Admin deletes the reported thread/reply and resolves reports (FR19).
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}/content")]
     public async Task<IActionResult> DeleteReportedContent(int id)
     {

@@ -51,6 +51,7 @@ using (var scope = app.Services.CreateScope())
     if (app.Environment.IsDevelopment())
     {
         DbSeeder.Seed(db);
+        DbSeeder.SeedAdmin(db);
         DbSeeder.SeedFundraisers(db);
         DbSeeder.SeedLostFound(db);
     }

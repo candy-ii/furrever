@@ -88,7 +88,9 @@ public class AuthController : ControllerBase
     // in after the browser closes, until the cookie expires (see Program.cs).
     private Task SignIn(User user)
     {
-        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()) };
+        var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, user.Id.ToString()) };
+        if (user.IsAdmin) claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         return HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
@@ -97,7 +99,7 @@ public class AuthController : ControllerBase
     }
 
     // What the frontend gets back. Never includes PasswordHash.
-    private static object ToResponse(User user) => new { user.Id, user.Email, user.FirstName, user.LastName };
+    private static object ToResponse(User user) => new { user.Id, user.Email, user.FirstName, user.LastName, user.IsAdmin };
 }
 
 // The JSON the frontend sends. Invalid input gets an automatic 400 error.

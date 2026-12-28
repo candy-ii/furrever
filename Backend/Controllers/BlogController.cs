@@ -1,5 +1,6 @@
 using Backend.Data;
 using Backend.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -71,6 +72,7 @@ public class BlogController : ControllerBase
     // (No auth guard yet — will be added when auth exists.)
 
     // POST /api/blog — create a new post.
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<BlogPost>> Create(BlogPost post)
     {
@@ -84,6 +86,7 @@ public class BlogController : ControllerBase
     }
 
     // PUT /api/blog/{id} — update an existing post.
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, BlogPost incoming)
     {
@@ -100,6 +103,7 @@ public class BlogController : ControllerBase
     }
 
     // DELETE /api/blog/{id} — delete a post and its reactions.
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

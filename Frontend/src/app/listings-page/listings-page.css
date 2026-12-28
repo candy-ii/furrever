@@ -1,7 +1,7 @@
 /* lines the button up with the right edge of the search bar and the grid */
 .create {
-  max-width: 1000px;
-  margin: 16px auto 0;
+  max-width: 1080px;
+  margin: 20px auto 0;
   padding: 0 16px;
   text-align: right;
 }
@@ -10,9 +10,9 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  max-width: 1000px;
-  margin: 16px auto;
+  gap: 20px;
+  max-width: 1080px;
+  margin: 20px auto 40px;
   padding: 0 16px;
 }
 
@@ -36,11 +36,20 @@
   aspect-ratio: 4 / 5;
   display: flex;
   flex-direction: column;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e4e7f0;
+  border-radius: 16px;
   overflow: hidden;
   color: inherit;
   text-decoration: none;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+  border-color: #d2c6ff;
 }
 
 /* object-fit crops the photo to fill its box instead of stretching it */
@@ -48,18 +57,22 @@
   height: 80%;
   width: 100%;
   object-fit: cover;
+  background: #f1f3f9;
 }
 
 .info {
   height: 20%;
   display: flex;
   align-items: center;
-  padding: 0 100px 0 12px; /* the space on the right is for the like button */
-  font-weight: bold;
+  padding: 0 100px 0 16px; /* the space on the right is for the like button */
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: #181a24;
 }
 
 .note {
   text-align: center;
+  color: #606778;
 }
 
 /* needs a height, since an empty div with no height can't come into view */

@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { BlogApi } from '../blog-api';
 import { BlogPost } from '../blog-post';
+import { AuthApi } from '../auth-api';
 
 @Component({
   selector: 'app-blog-detail',
@@ -13,6 +14,7 @@ import { BlogPost } from '../blog-post';
 export class BlogDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly blogApi = inject(BlogApi);
+  protected readonly authApi = inject(AuthApi);
 
   protected readonly post = signal<BlogPost | null>(null);
   protected readonly liked = signal(false);

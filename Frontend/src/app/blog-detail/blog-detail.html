@@ -16,10 +16,12 @@
           {{ liked() ? '❤️' : '🤍' }} {{ p.reactionCount }} Like{{ p.reactionCount === 1 ? '' : 's' }}
         </button>
 
-        <div class="admin-actions">
-          <a [routerLink]="['/admin/blog/edit', p.id]" class="btn btn-edit">✏️ Edit</a>
-          <button class="btn btn-delete" (click)="deletePost()">🗑️ Delete</button>
-        </div>
+        @if (authApi.currentUser()?.isAdmin) {
+          <div class="admin-actions">
+            <a [routerLink]="['/admin/blog/edit', p.id]" class="btn btn-edit">✏️ Edit</a>
+            <button class="btn btn-delete" (click)="deletePost()">🗑️ Delete</button>
+          </div>
+        }
       </div>
     </article>
   </div>

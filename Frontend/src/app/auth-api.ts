@@ -8,6 +8,7 @@ export interface CurrentUser {
   email: string;
   firstName: string;
   lastName: string;
+  isAdmin: boolean;
 }
 
 // mirrors what ProfileController sends back, where null means the user hasn't filled that field in yet
@@ -106,7 +107,13 @@ export class AuthApi {
   updateProfile(data: ProfileUpdate) {
     return this.http.put<Profile>('/api/profile', data).pipe(
       tap((p) =>
-        this.currentUser.set({ id: p.id, email: p.email, firstName: p.firstName, lastName: p.lastName }),
+        this.currentUser.set({
+          id: p.id,
+          email: p.email,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          isAdmin: this.currentUser()?.isAdmin ?? false,
+        }),
       ),
     );
   }

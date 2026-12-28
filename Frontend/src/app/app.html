@@ -1,30 +1,78 @@
-<!-- the header, which shows on every page -->
-<header>
-  <h1><a routerLink="/">Furrever</a></h1>
+<!-- Modern sticky header with brand, navigation, and user controls -->
+<header class="site-header">
+  <div class="header-inner">
+    <h1 class="brand">
+      <a routerLink="/"><span class="paw">🐾</span> Furrever</a>
+    </h1>
 
-  <div>
-    @if (authApi.currentUser(); as user) {
-      <app-chat-dropdown />
-      <app-notification-dropdown /> |
-      <a [routerLink]="['/profile', user.id]">Hi, {{ user.firstName }}</a> |
-      <button (click)="logout()">Log out</button>
-    } @else {
-      <a routerLink="/login">Log in</a> |
-      <a routerLink="/signup">Sign up</a>
-    }
+    <nav class="top-nav">
+      <a routerLink="/listings" routerLinkActive="active">Adopt</a>
+      <a routerLink="/fundraisers" routerLinkActive="active">Fundraisers</a>
+      <a routerLink="/lost-found" routerLinkActive="active">Lost &amp; Found</a>
+      <a routerLink="/blog" routerLinkActive="active">Blog</a>
+      <a routerLink="/forum" routerLinkActive="active">Forum</a>
+      @if (authApi.currentUser()?.isAdmin) {
+        <a routerLink="/admin" routerLinkActive="active" class="admin-pill">Admin</a>
+      }
+    </nav>
+
+    <div class="user-controls">
+      @if (authApi.currentUser(); as user) {
+        <app-chat-dropdown />
+        <app-notification-dropdown />
+        <a [routerLink]="['/profile', user.id]" class="profile-chip">
+          <span class="avatar">{{ user.firstName[0] }}</span>
+          <span>{{ user.firstName }}</span>
+        </a>
+        <button type="button" class="btn-ghost" (click)="logout()">Log out</button>
+      } @else {
+        <a routerLink="/login" class="btn-link">Log in</a>
+        <a routerLink="/signup" class="btn-cta">Sign up</a>
+      }
+    </div>
   </div>
 </header>
-<hr />
 
-<!-- the row of links to the main pages, which also shows on every page -->
-<nav class="top-nav">
-  <a routerLink="/listings">Give a pet a home</a>
-  <a routerLink="/fundraisers">Fundraisers</a>
-  <a routerLink="/lost-found">Lost &amp; Found</a>
-  <a routerLink="/blog">Blog</a>
-  <a routerLink="/forum">Forum</a>
-  <a routerLink="/admin">Admin</a>
-</nav>
+<!-- Clean landing hero shown only on the home route -->
+@if (router.url === '/') {
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-badge">Community Pet Adoption &amp; Care</span>
+      <h2>Find a loving home for every paw.</h2>
+      <p>
+        Browse local adoption listings, support pet fundraisers, reunite lost companions,
+        and connect with fellow pet lovers in one place.
+      </p>
+      <div class="hero-actions">
+        <a routerLink="/listings" class="btn-hero-primary">Browse Pets</a>
+        <a routerLink="/forum" class="btn-hero-secondary">Join the Forum</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature-grid">
+    <a routerLink="/listings" class="feature-card">
+      <span class="feature-icon">🐶</span>
+      <h3>Adopt a Pet</h3>
+      <p>Search and filter dogs, cats, birds, and small pets looking for a home.</p>
+    </a>
+    <a routerLink="/fundraisers" class="feature-card">
+      <span class="feature-icon">💜</span>
+      <h3>Fundraisers</h3>
+      <p>Support verified pet medical care, food, and rescue campaigns.</p>
+    </a>
+    <a routerLink="/lost-found" class="feature-card">
+      <span class="feature-icon">📍</span>
+      <h3>Lost &amp; Found</h3>
+      <p>Post alerts and help reunite missing pets with their families nearby.</p>
+    </a>
+    <a routerLink="/blog" class="feature-card">
+      <span class="feature-icon">📰</span>
+      <h3>Community Blog</h3>
+      <p>Read care guides, adoption tips, and stories from the Furrever team.</p>
+    </a>
+  </section>
+}
 
 <!-- Pages registered in app.routes.ts will render here. -->
 <router-outlet />
