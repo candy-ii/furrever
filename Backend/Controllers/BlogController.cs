@@ -1,5 +1,8 @@
+using System.Net;
+using System.Text.RegularExpressions;
 using Backend.Data;
 using Backend.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,23 +22,42 @@ public class BlogController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<object>>> GetAll()
     {
-        var posts = await _db.BlogPosts
+        var rawPosts = await _db.BlogPosts
             .OrderByDescending(p => p.CreatedAt)
             .Select(p => new
             {
                 p.Id,
                 p.Title,
-                // Send a plain-text excerpt (first 200 chars) for the listing page.
-                Excerpt = p.Content.Length > 200
-                    ? p.Content.Substring(0, 200) + "…"
-                    : p.Content,
+                p.Content,
                 p.AuthorName,
                 p.CreatedAt,
                 ReactionCount = p.Reactions.Count
             })
             .ToListAsync();
 
+        var posts = rawPosts.Select(p => new
+        {
+            p.Id,
+            p.Title,
+            Excerpt = ToPlainTextExcerpt(p.Content, 200),
+            p.AuthorName,
+            p.CreatedAt,
+            p.ReactionCount
+        });
+
         return Ok(posts);
+    }
+
+    // Strips HTML tags and decodes entities so the blog list shows clean plain text.
+    private static string ToPlainTextExcerpt(string html, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(html)) return "";
+        var noTags = Regex.Replace(html, "<[^>]+>", " ");
+        var decoded = WebUtility.HtmlDecode(noTags);
+        var normalized = Regex.Replace(decoded, @"\s+", " ").Trim();
+        return normalized.Length > maxLength
+            ? normalized.Substring(0, maxLength).TrimEnd() + "…"
+            : normalized;
     }
 
     // GET /api/blog/{id} — full post with its reactions.
@@ -71,6 +93,7 @@ public class BlogController : ControllerBase
     // (No auth guard yet — will be added when auth exists.)
 
     // POST /api/blog — create a new post.
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<BlogPost>> Create(BlogPost post)
     {
@@ -84,6 +107,7 @@ public class BlogController : ControllerBase
     }
 
     // PUT /api/blog/{id} — update an existing post.
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, BlogPost incoming)
     {
@@ -100,6 +124,7 @@ public class BlogController : ControllerBase
     }
 
     // DELETE /api/blog/{id} — delete a post and its reactions.
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

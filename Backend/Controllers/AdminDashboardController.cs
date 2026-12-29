@@ -1,4 +1,5 @@
 using Backend.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,7 @@ namespace Backend.Controllers;
 // Provides site-wide statistics and pending moderation/approval items for Admins (FR20).
 // Skeleton fields for Application, Donation, and Fundraiser are clearly marked so teammates
 // can wire them in as soon as FR7 and FR17 are implemented.
+[Authorize(Roles = "Admin")]
 [ApiController]
 [Route("api/[controller]")]   // -> /api/admindashboard
 public class AdminDashboardController : ControllerBase

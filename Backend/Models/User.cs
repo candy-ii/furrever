@@ -26,6 +26,9 @@ public class User
     // FR15
     public ProfileVisibility Visibility { get; set; } = ProfileVisibility.AppliedListingsOnly;
     public bool LookingToAdopt { get; set; }
+
+    // Admin role (FR18, FR19, FR20)
+    public bool IsAdmin { get; set; } = false;
 }
 
 // FR15

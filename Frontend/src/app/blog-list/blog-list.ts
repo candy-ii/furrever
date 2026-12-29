@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { BlogApi } from '../blog-api';
 import { BlogPost } from '../blog-post';
+import { AuthApi } from '../auth-api';
 
 @Component({
   selector: 'app-blog-list',
@@ -12,6 +13,7 @@ import { BlogPost } from '../blog-post';
 })
 export class BlogList implements OnInit {
   private readonly blogApi = inject(BlogApi);
+  protected readonly authApi = inject(AuthApi);
 
   protected readonly posts = signal<BlogPost[]>([]);
 

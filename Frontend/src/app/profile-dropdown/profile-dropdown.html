@@ -15,7 +15,8 @@
 @if (open()) {
   <div class="box">
     @if (profile(); as p) {
-      <a class="top" [routerLink]="['/profile', p.id]" (click)="open.set(false)">
+      <!-- takes the admin to the admin panel instead, which is the only link to it outside of the admin pages -->
+      <a class="top" [routerLink]="authApi.currentUser()?.isAdmin ? '/admin' : ['/profile', p.id]" (click)="open.set(false)">
         <div class="picture">
           @if (p.profilePictureUrl) {
             <img [src]="p.profilePictureUrl" alt="Profile picture" />

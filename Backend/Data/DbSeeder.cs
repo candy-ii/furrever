@@ -143,6 +143,38 @@ public static class DbSeeder
         db.SaveChanges();
     }
 
+    // separate from Seed, so that existing databases also receive the admin account
+    public static void SeedAdmin(AppDbContext db)
+    {
+        const string adminEmail = "admin@email.com";
+        var existing = db.Users.FirstOrDefault(u => u.Email == adminEmail);
+        if (existing != null)
+        {
+            if (!existing.IsAdmin)
+            {
+                existing.IsAdmin = true;
+                db.SaveChanges();
+            }
+            return;
+        }
+
+        var hasher = new PasswordHasher<User>();
+        var admin = new User
+        {
+            Email = adminEmail,
+            FirstName = "Admin",
+            LastName = "User",
+            DateOfBirth = new DateOnly(1995, 1, 1),
+            City = "Dhaka",
+            State = "Dhaka",
+            Country = "Bangladesh",
+            IsAdmin = true
+        };
+        admin.PasswordHash = hasher.HashPassword(admin, "1234");
+        db.Users.Add(admin);
+        db.SaveChanges();
+    }
+
     // one made-up fundraiser per row, with its own photos so that it can't be mistaken for one of the listings, and where the
     // donations are from the user with that email, or from a guest when it is a name instead
     private static readonly (string Creator, string PetName, Species Species, string? OtherSpecies, string[] PhotoUrls,

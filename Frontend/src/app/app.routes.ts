@@ -32,6 +32,7 @@ import { ThreadPage } from './thread-page/thread-page';
 import { AdminDashboard } from './admin-dashboard/admin-dashboard';
 import { CategoryManagePage } from './category-manage-page/category-manage-page';
 import { ModerationQueue } from './moderation-queue/moderation-queue';
+import { adminGuard } from './admin-guard';
 
 // each entry says which page is shown inside <router-outlet /> for which url
 export const routes: Routes = [
@@ -79,8 +80,8 @@ export const routes: Routes = [
   { path: 'blog/:id', component: BlogDetail },
 
   // Admin blog management (F18)
-  { path: 'admin/blog/new', component: BlogEditor },
-  { path: 'admin/blog/edit/:id', component: BlogEditor },
+  { path: 'admin/blog/new', component: BlogEditor, canActivate: [adminGuard] },
+  { path: 'admin/blog/edit/:id', component: BlogEditor, canActivate: [adminGuard] },
 
   // Forum threads & replies (FR10 & FR11)
   { path: 'forum', component: ForumPage },
@@ -89,7 +90,7 @@ export const routes: Routes = [
   { path: 'forum/:id', component: ThreadPage },
 
   // Admin dashboard, categories, & moderation (FR19 & FR20)
-  { path: 'admin', component: AdminDashboard },
-  { path: 'admin/categories', component: CategoryManagePage },
-  { path: 'admin/moderation', component: ModerationQueue },
+  { path: 'admin', component: AdminDashboard, canActivate: [adminGuard] },
+  { path: 'admin/categories', component: CategoryManagePage, canActivate: [adminGuard] },
+  { path: 'admin/moderation', component: ModerationQueue, canActivate: [adminGuard] },
 ];

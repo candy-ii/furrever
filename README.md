@@ -50,3 +50,7 @@ Runs on the "Npgsql.EntityFrameworkCore.PostgreSQL" package over TCP. Host, port
     cd Frontend && npm install && npm start   # http://localhost:4200
 
 "node_modules" is gitignored, so `npm install` is required on a fresh clone; after that `npm start` alone is enough. Go to http://localhost:4200. Both halves need to be running: the frontend has no data of its own, so if the backend is down nothing loads.
+
+## System Architecture
+
+![System Architecture](docs/diagram.png)

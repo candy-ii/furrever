@@ -1,8 +1,12 @@
 <div class="editor-page">
   <div class="editor-header">
     <a routerLink="/blog" class="back-link">← Back to Blog</a>
-    <h1>{{ editingId ? 'Edit Post' : 'New Blog Post' }}</h1>
+    <h1>{{ editingId() ? 'Edit Post' : 'New Blog Post' }}</h1>
   </div>
+
+  @if (loading()) {
+    <p class="loading-text">Loading post…</p>
+  }
 
   <form (ngSubmit)="save()" class="editor-form">
     <div class="form-group">
@@ -10,7 +14,8 @@
       <input
         id="title"
         type="text"
-        [(ngModel)]="title"
+        [ngModel]="title()"
+        (ngModelChange)="title.set($event)"
         name="title"
         placeholder="Enter post title…"
         required
@@ -22,7 +27,8 @@
       <input
         id="author"
         type="text"
-        [(ngModel)]="authorName"
+        [ngModel]="authorName()"
+        (ngModelChange)="authorName.set($event)"
         name="authorName"
         placeholder="Admin"
       />
@@ -41,18 +47,19 @@
         <button type="button" (click)="execCmd('insertUnorderedList')" title="Bullet list">• List</button>
         <button type="button" (click)="execCmd('insertOrderedList')" title="Numbered list">1. List</button>
       </div>
+      <!-- No [innerHTML] binding here: content is set once on load via ViewChild so the cursor never jumps backwards -->
       <div
+        #editorDiv
         class="rich-editor"
         contenteditable="true"
-        [innerHTML]="content"
         (input)="onContentChange($event)"
         data-placeholder="Write your blog post here…"
       ></div>
     </div>
 
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="saving()">
-        {{ saving() ? 'Saving…' : (editingId ? 'Update Post' : 'Publish Post') }}
+      <button type="submit" class="btn btn-primary" [disabled]="saving() || loading()">
+        {{ saving() ? 'Saving…' : (editingId() ? 'Update Post' : 'Publish Post') }}
       </button>
       <a routerLink="/blog" class="btn btn-cancel">Cancel</a>
     </div>

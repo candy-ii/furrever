@@ -2,7 +2,9 @@
   <div class="blog-header">
     <h1>Blog</h1>
     <p class="blog-subtitle">Pet care tips, adoption stories, and community updates</p>
-    <a routerLink="/admin/blog/new" class="btn btn-primary">+ New Post</a>
+    @if (authApi.currentUser()?.isAdmin) {
+      <a routerLink="/admin/blog/new" class="btn btn-primary">+ New Post</a>
+    }
   </div>
 
   <div class="blog-grid">

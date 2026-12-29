@@ -31,7 +31,7 @@ describe('ProfileDropdown', () => {
     const backend = TestBed.inject(HttpTestingController);
 
     // the profile loads as soon as it is known who is logged in, and again when the box opens
-    const user = { id: 1, email: 'test@email.com', firstName: 'Alex', lastName: 'Rivera' };
+    const user = { id: 1, email: 'test@email.com', firstName: 'Alex', lastName: 'Rivera', isAdmin: false };
     TestBed.inject(AuthApi).currentUser.set(user);
     fixture.detectChanges();
     backend.expectOne('/api/profile').flush({ ...user, animalTypes: [] });
