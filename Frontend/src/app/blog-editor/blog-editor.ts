@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { BlogApi } from '../blog-api';
@@ -9,47 +9,93 @@ import { BlogApi } from '../blog-api';
   templateUrl: './blog-editor.html',
   styleUrl: './blog-editor.css',
 })
-export class BlogEditor implements OnInit {
+export class BlogEditor implements OnInit, AfterViewInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly blogApi = inject(BlogApi);
 
-  protected title = '';
-  protected authorName = '';
-  protected content = '';
+  private readonly editorDiv = viewChild<ElementRef<HTMLDivElement>>('editorDiv');
+
+  // Signals ensure Angular (zoneless) immediately re-renders when async data arrives.
+  protected readonly title = signal('');
+  protected readonly authorName = signal('');
+  protected readonly content = signal('');
 
   /** null = creating a new post; number = editing existing post id. */
-  protected editingId: number | null = null;
+  protected readonly editingId = signal<number | null>(null);
+  protected readonly loading = signal(false);
   protected readonly saving = signal(false);
+
+  private pendingHtml: string | null = null;
 
   ngOnInit() {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
-      this.editingId = Number(idParam);
-      this.blogApi.getById(this.editingId).subscribe((post) => {
-        this.title = post.title;
-        this.authorName = post.authorName;
-        this.content = post.content;
+      const id = Number(idParam);
+      this.editingId.set(id);
+      this.loading.set(true);
+
+      this.blogApi.getById(id).subscribe({
+        next: (post) => {
+          this.title.set(post.title);
+          this.authorName.set(post.authorName);
+          this.content.set(post.content);
+          this.setEditorHtml(post.content);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.loading.set(false);
+          alert('Could not load blog post.');
+        },
       });
     }
   }
 
+  ngAfterViewInit() {
+    if (this.pendingHtml !== null) {
+      this.setEditorHtml(this.pendingHtml);
+    }
+  }
+
+  private setEditorHtml(html: string) {
+    const el = this.editorDiv()?.nativeElement;
+    if (el) {
+      el.innerHTML = html;
+      this.pendingHtml = null;
+    } else {
+      // If the view isn't initialized yet, apply once ngAfterViewInit runs.
+      this.pendingHtml = html;
+    }
+  }
+
+  private syncContentFromEditor() {
+    const el = this.editorDiv()?.nativeElement;
+    if (el) {
+      this.content.set(el.innerHTML);
+    }
+  }
+
   save() {
-    if (!this.title.trim() || !this.content.trim()) {
+    if (this.loading()) return;
+
+    this.syncContentFromEditor();
+
+    const title = this.title().trim();
+    const content = this.content().trim();
+    const authorName = this.authorName().trim() || 'Admin';
+
+    if (!title || !content) {
       alert('Title and content are required.');
       return;
     }
 
     this.saving.set(true);
-    const payload = {
-      title: this.title,
-      content: this.content,
-      authorName: this.authorName || 'Admin',
-    };
+    const payload = { title, content, authorName };
+    const id = this.editingId();
 
-    if (this.editingId) {
-      this.blogApi.update(this.editingId, payload).subscribe({
-        next: () => this.router.navigate(['/blog', this.editingId]),
+    if (id) {
+      this.blogApi.update(id, payload).subscribe({
+        next: () => this.router.navigate(['/blog', id]),
         error: () => this.saving.set(false),
       });
     } else {
@@ -61,23 +107,27 @@ export class BlogEditor implements OnInit {
   }
 
   // ─── Simple rich-text toolbar helpers ─────────────────────────────────
-  // These use document.execCommand which works in all modern browsers.
-  // It's the simplest way to get bold/italic/heading without pulling in a
-  // heavy editor library. The output is captured from the contenteditable div.
-
   execCmd(command: string, value: string = '') {
+    this.editorDiv()?.nativeElement.focus();
     document.execCommand(command, false, value);
+    this.syncContentFromEditor();
   }
 
   insertHeading() {
+    this.editorDiv()?.nativeElement.focus();
     document.execCommand('formatBlock', false, 'h2');
+    this.syncContentFromEditor();
   }
 
   insertParagraph() {
+    this.editorDiv()?.nativeElement.focus();
     document.execCommand('formatBlock', false, 'p');
+    this.syncContentFromEditor();
   }
 
   onContentChange(event: Event) {
-    this.content = (event.target as HTMLElement).innerHTML;
+    // Only read from DOM — never write back via [innerHTML] while typing,
+    // otherwise the caret resets to position 0 and text comes out backwards.
+    this.content.set((event.target as HTMLElement).innerHTML);
   }
 }

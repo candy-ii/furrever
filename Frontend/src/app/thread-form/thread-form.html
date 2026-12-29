@@ -1,8 +1,12 @@
 <div class="thread-form-page">
   <a routerLink="/forum" class="back-link">← Back to Forum</a>
-  <h1>{{ editingId ? 'Edit Thread' : 'Start a New Thread' }}</h1>
+  <h1>{{ editingId() ? 'Edit Thread' : 'Start a New Thread' }}</h1>
   @if (authApi.currentUser(); as user) {
     <p class="posting-as">Posting as <strong>{{ user.firstName }}</strong></p>
+
+    @if (loading()) {
+      <p>Loading thread…</p>
+    }
 
     @if (errorMsg()) {
       <p class="error-banner">{{ errorMsg() }}</p>
@@ -14,7 +18,8 @@
         <input
           id="title"
           type="text"
-          [(ngModel)]="title"
+          [ngModel]="title()"
+          (ngModelChange)="title.set($event)"
           name="title"
           placeholder="What would you like to discuss?"
           required
@@ -23,7 +28,12 @@
 
       <div class="form-group">
         <label for="category">Category</label>
-        <select id="category" [(ngModel)]="category" name="category">
+        <select
+          id="category"
+          [ngModel]="category()"
+          (ngModelChange)="category.set($event)"
+          name="category"
+        >
           @for (cat of categories(); track cat) {
             <option [value]="cat">{{ cat }}</option>
           }
@@ -34,7 +44,8 @@
         <label for="content">Details</label>
         <textarea
           id="content"
-          [(ngModel)]="content"
+          [ngModel]="content()"
+          (ngModelChange)="content.set($event)"
           name="content"
           rows="7"
           placeholder="Write your question or topic here…"
@@ -43,10 +54,10 @@
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary" [disabled]="saving()">
-          {{ saving() ? 'Saving…' : (editingId ? 'Save Changes' : 'Publish Thread') }}
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || loading()">
+          {{ saving() ? 'Saving…' : (editingId() ? 'Save Changes' : 'Publish Thread') }}
         </button>
-        <a [routerLink]="editingId ? ['/forum', editingId] : ['/forum']" class="btn btn-cancel">Cancel</a>
+        <a [routerLink]="editingId() ? ['/forum', editingId()] : ['/forum']" class="btn btn-cancel">Cancel</a>
       </div>
     </form>
   } @else {

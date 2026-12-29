@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.RegularExpressions;
 using Backend.Data;
 using Backend.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -20,23 +22,42 @@ public class BlogController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<object>>> GetAll()
     {
-        var posts = await _db.BlogPosts
+        var rawPosts = await _db.BlogPosts
             .OrderByDescending(p => p.CreatedAt)
             .Select(p => new
             {
                 p.Id,
                 p.Title,
-                // Send a plain-text excerpt (first 200 chars) for the listing page.
-                Excerpt = p.Content.Length > 200
-                    ? p.Content.Substring(0, 200) + "…"
-                    : p.Content,
+                p.Content,
                 p.AuthorName,
                 p.CreatedAt,
                 ReactionCount = p.Reactions.Count
             })
             .ToListAsync();
 
+        var posts = rawPosts.Select(p => new
+        {
+            p.Id,
+            p.Title,
+            Excerpt = ToPlainTextExcerpt(p.Content, 200),
+            p.AuthorName,
+            p.CreatedAt,
+            p.ReactionCount
+        });
+
         return Ok(posts);
+    }
+
+    // Strips HTML tags and decodes entities so the blog list shows clean plain text.
+    private static string ToPlainTextExcerpt(string html, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(html)) return "";
+        var noTags = Regex.Replace(html, "<[^>]+>", " ");
+        var decoded = WebUtility.HtmlDecode(noTags);
+        var normalized = Regex.Replace(decoded, @"\s+", " ").Trim();
+        return normalized.Length > maxLength
+            ? normalized.Substring(0, maxLength).TrimEnd() + "…"
+            : normalized;
     }
 
     // GET /api/blog/{id} — full post with its reactions.
