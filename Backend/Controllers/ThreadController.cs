@@ -50,7 +50,7 @@ public class ThreadController : ControllerBase
             .ThenInclude(r => r.Author)
             .FirstOrDefaultAsync(t => t.Id == id);
 
-        if (thread is null) return NotFound();
+        if (thread is null) return NotFound("Thread not found.");
 
         return Ok(new
         {
@@ -122,6 +122,8 @@ public class ThreadController : ControllerBase
 
         var thread = await _db.ForumThreads.FindAsync(id);
         if (thread is null) return NotFound();
+        if (thread.AuthorId != CurrentUserId())
+            return StatusCode(403, "Only the thread's author can change it.");
 
         thread.Title = req.Title.Trim();
         thread.Content = req.Content.Trim();
@@ -143,6 +145,8 @@ public class ThreadController : ControllerBase
             .FirstOrDefaultAsync(t => t.Id == id);
 
         if (thread is null) return NotFound();
+        if (thread.AuthorId != CurrentUserId())
+            return StatusCode(403, "Only the thread's author can delete it.");
 
         _db.ForumThreads.Remove(thread);
         await _db.SaveChangesAsync();
@@ -150,8 +154,10 @@ public class ThreadController : ControllerBase
     }
 
     // finds the logged-in user from the id stored in the login cookie, returning null if that account no longer exists
-    private async Task<User?> CurrentUser() =>
-        await _db.Users.FindAsync(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+    private async Task<User?> CurrentUser() => await _db.Users.FindAsync(CurrentUserId());
+
+    // reads the user's id from the login cookie
+    private int CurrentUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
 
 public class ThreadRequest

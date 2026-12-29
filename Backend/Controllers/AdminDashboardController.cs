@@ -1,4 +1,5 @@
 using Backend.Data;
+using Backend.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -6,8 +7,6 @@ using Microsoft.EntityFrameworkCore;
 namespace Backend.Controllers;
 
 // Provides site-wide statistics and pending moderation/approval items for Admins (FR20).
-// Skeleton fields for Application, Donation, and Fundraiser are clearly marked so teammates
-// can wire them in as soon as FR7 and FR17 are implemented.
 [Authorize(Roles = "Admin")]
 [ApiController]
 [Route("api/[controller]")]   // -> /api/admindashboard
@@ -36,6 +35,21 @@ public class AdminDashboardController : ControllerBase
             })
             .ToListAsync();
 
+        // all of them rather than the first few, since the dashboard is the only place to approve them, with the one that has
+        // waited the longest first, and without the ones that their creator closed in the meantime
+        var pendingFundraisers = await _db.Fundraisers
+            .Where(f => f.Status == FundraiserStatus.Pending && f.IsOpen)
+            .OrderBy(f => f.CreatedAt)
+            .Select(f => new PendingFundraiserItem
+            {
+                Id = f.Id,
+                Title = f.PetName,
+                CreatorName = f.CreatorFirstName,
+                GoalAmount = f.GoalAmount,
+                CreatedAt = f.CreatedAt
+            })
+            .ToListAsync();
+
         var response = new AdminDashboardResponse
         {
             // ── Live database counts ──────────────────────────────────────────
@@ -46,16 +60,10 @@ public class AdminDashboardController : ControllerBase
             TotalReplies = await _db.Replies.CountAsync(),
             OpenReportsCount = await _db.Reports.CountAsync(r => r.Status == "Pending"),
             PendingReports = pendingReports,
-
-            // ── Partner / Team feature placeholders (wire up once built) ──────
-            // TODO (FR7): replace with `await _db.Applications.CountAsync()`
-            TotalApplications = 0,
-            // TODO (FR16/FR17): replace with `await _db.Donations.SumAsync(d => d.Amount)`
-            TotalDonationsAmount = 0m,
-            // TODO (FR17): replace with `await _db.Fundraisers.CountAsync(f => f.Status == "Pending")`
-            PendingFundraisersCount = 0,
-            // TODO (FR17): populate from `_db.Fundraisers.Where(f => f.Status == "Pending")`
-            PendingFundraisers = new List<PendingFundraiserItem>()
+            TotalApplications = await _db.Applications.CountAsync(),
+            TotalDonationsAmount = await _db.Donations.SumAsync(d => d.Amount),
+            PendingFundraisersCount = pendingFundraisers.Count,
+            PendingFundraisers = pendingFundraisers
         };
 
         return Ok(response);
@@ -70,8 +78,6 @@ public class AdminDashboardResponse
     public int TotalForumThreads { get; set; }
     public int TotalReplies { get; set; }
     public int OpenReportsCount { get; set; }
-
-    // Partner placeholders (FR7, FR16, FR17)
     public int TotalApplications { get; set; }
     public decimal TotalDonationsAmount { get; set; }
     public int PendingFundraisersCount { get; set; }

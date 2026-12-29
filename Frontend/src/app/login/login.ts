@@ -23,8 +23,10 @@ export class Login {
 
   submit() {
     this.authApi.login(this.email, this.password).subscribe({
-      // goes back to the page that sent the user here, or to the home page if there wasn't one
-      next: () => this.router.navigateByUrl(this.route.snapshot.queryParams['returnUrl'] ?? '/'),
+      // goes to the dashboard for admins, and otherwise back to the page that sent the user here, or to the home page if
+      // there wasn't one
+      next: (user) =>
+        this.router.navigateByUrl(user.isAdmin ? '/admin' : (this.route.snapshot.queryParams['returnUrl'] ?? '/')),
       error: (err) => this.error.set(errorMessage(err)),
     });
   }

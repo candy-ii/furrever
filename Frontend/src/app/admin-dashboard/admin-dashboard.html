@@ -39,18 +39,22 @@
         <span class="stat-label">Open Reports</span>
       </div>
 
-      <!-- Placeholder stats for partner features (FR7, FR16, FR17) -->
-      <div class="stat-card placeholder">
+      <div class="stat-card">
         <span class="stat-value">{{ s.totalApplications }}</span>
-        <span class="stat-label">Applications (FR7)</span>
+        <span class="stat-label">Applications</span>
       </div>
-      <div class="stat-card placeholder">
+      <!-- opens the one that has waited the longest, where null turns the link off when there are none -->
+      <a
+        class="stat-card"
+        [class.highlight]="s.pendingFundraisersCount > 0"
+        [routerLink]="s.pendingFundraisersCount > 0 ? ['/admin/fundraisers', s.pendingFundraisers[0].id] : null"
+      >
         <span class="stat-value">{{ s.pendingFundraisersCount }}</span>
-        <span class="stat-label">Pending Fundraisers (FR17)</span>
-      </div>
-      <div class="stat-card placeholder">
-        <span class="stat-value">${{ s.totalDonationsAmount }}</span>
-        <span class="stat-label">Total Donations (FR16/17)</span>
+        <span class="stat-label">Pending Fundraisers</span>
+      </a>
+      <div class="stat-card">
+        <span class="stat-value">{{ s.totalDonationsAmount | currency }}</span>
+        <span class="stat-label">Total Donations</span>
       </div>
     </section>
 
@@ -79,26 +83,25 @@
       <section class="panel">
         <div class="panel-header">
           <h2>Fundraisers Awaiting Approval</h2>
-          <span class="pending-tag">FR17</span>
         </div>
 
         @for (f of s.pendingFundraisers; track f.id) {
-          <div class="pending-item">
+          <a class="pending-item" [routerLink]="['/admin/fundraisers', f.id]">
             <div>
               <strong>{{ f.title }}</strong>
               <span class="by">by {{ f.creatorName }}</span>
             </div>
-            <span class="time">${{ f.goalAmount }}</span>
-          </div>
+            <span class="time">{{ f.goalAmount | currency }}</span>
+          </a>
         } @empty {
-          <p class="empty-panel">
-            No pending fundraisers (wired and ready for FR17 integration in
-            <code>AdminDashboardController</code>).
-          </p>
+          <p class="empty-panel">No pending fundraisers right now.</p>
         }
       </section>
     </div>
   } @else {
     <p class="loading">Loading dashboard statistics…</p>
   }
+
+  <!-- the popup from fundraiser-approval renders here when the url ends in /fundraisers/:fundraiserId -->
+  <router-outlet (activate)="watchPopup($event)" />
 </div>

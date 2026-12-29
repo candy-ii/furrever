@@ -70,10 +70,14 @@
   background: #fffbeb;
 }
 
-.stat-card.placeholder {
-  border-style: dashed;
-  background: #fafafa;
-  color: #666;
+a.stat-card,
+a.pending-item {
+  text-decoration: none;
+}
+
+a.stat-card[href]:hover,
+a.pending-item:hover {
+  background: var(--field);
 }
 
 .stat-value {
@@ -125,15 +129,6 @@
   text-decoration: none;
   font-weight: 600;
   font-size: 0.88rem;
-}
-
-.pending-tag {
-  background: #eee;
-  color: #555;
-  padding: 0.15rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 
 .pending-item {

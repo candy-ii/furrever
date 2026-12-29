@@ -25,7 +25,7 @@
           </span>
         </a>
         <div class="buttons">
-          @if (f.isOpen && f.status !== 'Rejected') {
+          @if (f.isOpen) {
             <button (click)="close(f.id)">Close</button>
           }
           <!-- fundraisers that received donations are kept as records, so they can only be closed -->

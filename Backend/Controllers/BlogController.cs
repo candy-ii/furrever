@@ -68,7 +68,7 @@ public class BlogController : ControllerBase
             .Include(p => p.Reactions)
             .FirstOrDefaultAsync(p => p.Id == id);
 
-        if (post is null) return NotFound();
+        if (post is null) return NotFound("Post not found.");
 
         return Ok(new
         {
@@ -90,7 +90,6 @@ public class BlogController : ControllerBase
     }
 
     // ─── Admin endpoints ────────────────────────────────────────────────
-    // (No auth guard yet — will be added when auth exists.)
 
     // POST /api/blog — create a new post.
     [Authorize(Roles = "Admin")]

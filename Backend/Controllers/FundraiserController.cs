@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Backend.Controllers;
 
 // FR17: anyone, guests included, can browse the approved fundraisers that are open and donate to them, while creating one
-// needs a login and only its creator can close or delete it
+// needs a login, only an admin can approve or reject it, and only its creator can close or delete it
 [ApiController]
 [Route("api/[controller]")]   // becomes /api/fundraiser
 public class FundraiserController : ControllerBase
@@ -88,7 +88,8 @@ public class FundraiserController : ControllerBase
         }));
     }
 
-    // get /api/fundraiser/{id}, where one that is closed or not approved can only be seen by its creator and its donors
+    // get /api/fundraiser/{id}, where one that is closed or not approved can only be seen by its creator, its
+    // donors and admins
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Get(int id)
     {
@@ -101,7 +102,7 @@ public class FundraiserController : ControllerBase
         var isPublic = fundraiser.Status == FundraiserStatus.Approved && fundraiser.IsOpen;
         var isInvolved = fundraiser.CreatorId == userId ||
             fundraiser.Donations.Any(d => d.DonorId == userId.ToString());
-        if (!isPublic && !isInvolved) return NotFound("Fundraiser not found.");
+        if (!isPublic && !isInvolved && !User.IsInRole("Admin")) return NotFound("Fundraiser not found.");
 
         return Ok(new
         {
@@ -146,6 +147,38 @@ public class FundraiserController : ControllerBase
         await _db.SaveChangesAsync();
 
         return Ok(ToResponse(fundraiser));
+    }
+
+    // put /api/fundraiser/{id}/approve, which puts it on the fundraisers page
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{id:int}/approve")]
+    public async Task<IActionResult> Approve(int id)
+    {
+        var fundraiser = await FindPending(id);
+        if (fundraiser == null) return NotFound("This fundraiser is no longer waiting for approval.");
+
+        fundraiser.Status = FundraiserStatus.Approved;
+        _db.Notifications.Add(new Notification
+        {
+            RecipientId = fundraiser.CreatorId, DescriptionIndex = 12, Link = $"/fundraisers/{id}",
+        });
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    // put /api/fundraiser/{id}/reject, which deletes it, and which can't delete any donations, since only approved ones
+    // receive them
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{id:int}/reject")]
+    public async Task<IActionResult> Reject(int id)
+    {
+        var fundraiser = await FindPending(id);
+        if (fundraiser == null) return NotFound("This fundraiser is no longer waiting for approval.");
+
+        _db.Fundraisers.Remove(fundraiser);
+        _db.Notifications.Add(new Notification { RecipientId = fundraiser.CreatorId, DescriptionIndex = 13 });
+        await _db.SaveChangesAsync();
+        return NoContent();
     }
 
     // put /api/fundraiser/{id}/close, which is permanent, so there is no way to open it again
@@ -229,6 +262,10 @@ public class FundraiserController : ControllerBase
         await _db.SaveChangesAsync();
         return NoContent();
     }
+
+    // gives nothing when it was already decided, or closed or deleted by its creator in the meantime
+    private Task<Fundraiser?> FindPending(int id) =>
+        _db.Fundraisers.FirstOrDefaultAsync(f => f.Id == id && f.Status == FundraiserStatus.Pending && f.IsOpen);
 
     // prepares one notification about a donation, which is saved together with the donation, and which opens the
     // fundraiser when it is clicked

@@ -22,6 +22,8 @@ public class Notification
         "{actor} liked {pet}!",
         "{pet} is missing in {city}! Please keep an eye out.",
         "{pet} from {city} has been found! Thank you for looking out.",
+        "Your fundraiser was approved!",
+        "Your fundraiser was rejected.",
     ];
 
     public int Id { get; set; }
@@ -36,7 +38,7 @@ public class Notification
     [DeleteBehavior(DeleteBehavior.SetNull)]
     public User? Actor { get; set; }
 
-    // what the notification is about, where only one of the six is filled in, and where deleting the application, reply,
+    // what the notification is about, where at most one of the six is filled in, and where deleting the application, reply,
     // listing, favourite or post deletes the notification too, so that no notification is left about something that is gone
     public int? ApplicationId { get; set; }
     [DeleteBehavior(DeleteBehavior.Cascade)]

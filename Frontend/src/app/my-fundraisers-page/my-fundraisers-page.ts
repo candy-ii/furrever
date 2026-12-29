@@ -29,7 +29,6 @@ export class MyFundraisersPage implements OnInit {
   }
 
   protected stateOf(f: Fundraiser) {
-    if (f.status === 'Rejected') return 'Rejected';
     if (!f.isOpen) return 'Closed';
     return f.status === 'Pending' ? 'Pending' : 'Open';
   }

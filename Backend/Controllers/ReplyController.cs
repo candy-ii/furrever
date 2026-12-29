@@ -78,6 +78,8 @@ public class ReplyController : ControllerBase
 
         var reply = await _db.Replies.FindAsync(id);
         if (reply is null) return NotFound();
+        if (reply.AuthorId != CurrentUserId())
+            return StatusCode(403, "Only the reply's author can change it.");
 
         reply.Content = req.Content.Trim();
         reply.UpdatedAt = DateTime.UtcNow;
@@ -93,6 +95,8 @@ public class ReplyController : ControllerBase
     {
         var reply = await _db.Replies.FindAsync(id);
         if (reply is null) return NotFound();
+        if (reply.AuthorId != CurrentUserId())
+            return StatusCode(403, "Only the reply's author can delete it.");
 
         _db.Replies.Remove(reply);
         await _db.SaveChangesAsync();
@@ -100,8 +104,10 @@ public class ReplyController : ControllerBase
     }
 
     // finds the logged-in user from the id stored in the login cookie, returning null if that account no longer exists
-    private async Task<User?> CurrentUser() =>
-        await _db.Users.FindAsync(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+    private async Task<User?> CurrentUser() => await _db.Users.FindAsync(CurrentUserId());
+
+    // reads the user's id from the login cookie
+    private int CurrentUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
 
 public class ReplyRequest

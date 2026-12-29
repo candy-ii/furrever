@@ -145,6 +145,9 @@
       </div>
     }
   </div>
+} @else if (message()) {
+  <a routerLink="/forum" class="back-link">← Back to Forum</a>
+  <p class="loading">{{ message() }}</p>
 } @else {
   <p class="loading">Loading thread…</p>
 }

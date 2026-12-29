@@ -23,6 +23,7 @@ export class ThreadForm implements OnInit {
   protected readonly categories = signal<string[]>(['General']);
 
   protected readonly editingId = signal<number | null>(null);
+  protected readonly authorId = signal<number | null>(null); // stays null when creating
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
   protected readonly errorMsg = signal('');
@@ -46,6 +47,7 @@ export class ThreadForm implements OnInit {
 
       this.forumApi.getThread(id).subscribe({
         next: (t) => {
+          this.authorId.set(t.authorId);
           this.title.set(t.title);
           this.category.set(t.category);
           this.content.set(t.content);

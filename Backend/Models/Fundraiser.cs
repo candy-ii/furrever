@@ -35,11 +35,11 @@ public class Fundraiser
     public List<Donation> Donations { get; set; } = new();
 }
 
-// the admin's decision, which is sent and received as text such as "Pending" instead of a number
+// whether an admin has approved the fundraiser yet, where rejecting deletes it instead of having its own status, and which is
+// sent and received as text such as "Pending" instead of a number
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum FundraiserStatus
 {
     Pending,
-    Approved,
-    Rejected
+    Approved
 }

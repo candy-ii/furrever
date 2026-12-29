@@ -27,11 +27,9 @@
         }
       </p>
 
-      <!-- only the creator can open one that isn't approved, and only the creator and donors can open a closed one -->
+      <!-- only the creator and admins can open one that isn't approved, and only they and the donors can open a closed one -->
       @if (f.status === 'Pending' && f.isOpen) {
         <p><b>Waiting for approval.</b></p>
-      } @else if (f.status === 'Rejected') {
-        <p><b>This fundraiser was rejected.</b></p>
       } @else if (!f.isOpen) {
         <p><b>This fundraiser is closed.</b></p>
       } @else if (f.creatorId !== authApi.currentUser()?.id) {
@@ -41,7 +39,7 @@
       <!-- the creator gets the same buttons as in my-fundraisers-page, with the same rules -->
       @if (f.creatorId === authApi.currentUser()?.id) {
         <div class="actions">
-          @if (f.isOpen && f.status !== 'Rejected') {
+          @if (f.isOpen) {
             <button (click)="close(f.id)">Close</button>
           }
           @if (f.amountRaised === 0) {

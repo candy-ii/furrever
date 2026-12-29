@@ -25,6 +25,9 @@
       </div>
     </article>
   </div>
+} @else if (message()) {
+  <a routerLink="/blog" class="back-link">← Back to Blog</a>
+  <p class="loading">{{ message() }}</p>
 } @else {
   <p class="loading">Loading…</p>
 }

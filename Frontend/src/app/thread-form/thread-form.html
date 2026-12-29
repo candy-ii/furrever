@@ -1,7 +1,9 @@
 <div class="thread-form-page">
   <a routerLink="/forum" class="back-link">← Back to Forum</a>
   <h1>{{ editingId() ? 'Edit Thread' : 'Start a New Thread' }}</h1>
-  @if (authApi.currentUser(); as user) {
+  @if (authApi.currentUser() && authorId() !== null && authorId() !== authApi.currentUser()?.id) {
+    <p class="error-banner">Only the thread's author can change it.</p>
+  } @else if (authApi.currentUser(); as user) {
     <p class="posting-as">Posting as <strong>{{ user.firstName }}</strong></p>
 
     @if (loading()) {

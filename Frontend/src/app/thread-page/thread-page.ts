@@ -4,7 +4,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ForumApi } from '../forum-api';
 import { ForumReply, ForumThread } from '../forum';
-import { AuthApi } from '../auth-api';
+import { AuthApi, errorMessage } from '../auth-api';
 
 @Component({
   selector: 'app-thread-page',
@@ -19,6 +19,7 @@ export class ThreadPage implements OnInit {
   protected readonly authApi = inject(AuthApi);
 
   protected readonly thread = signal<ForumThread | null>(null);
+  protected readonly message = signal(''); // why the thread can't be shown, such as when it was deleted
   protected readonly statusBanner = signal('');
 
   // Reply form state (FR11)
@@ -40,13 +41,17 @@ export class ThreadPage implements OnInit {
 
   ngOnInit() {
     this.route.paramMap.subscribe((params) => {
-      const id = Number(params.get('id'));
-      if (id) this.loadThread(id);
+      this.thread.set(null);
+      this.message.set('');
+      this.loadThread(Number(params.get('id')) || 0); // 0 when the link has text instead of a number, which finds nothing
     });
   }
 
   loadThread(id: number) {
-    this.forumApi.getThread(id).subscribe((t) => this.thread.set(t));
+    this.forumApi.getThread(id).subscribe({
+      next: (t) => this.thread.set(t),
+      error: (err) => this.message.set(errorMessage(err)),
+    });
   }
 
   canManage(authorId: number): boolean {

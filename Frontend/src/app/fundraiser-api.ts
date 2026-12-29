@@ -15,7 +15,7 @@ export interface Fundraiser {
   amountRaised: number;
   description: string;
   photoUrls: string[];
-  status: 'Pending' | 'Approved' | 'Rejected';
+  status: 'Pending' | 'Approved';
   isOpen: boolean;
   createdAt: string;
 }
@@ -80,6 +80,14 @@ export class FundraiserApi {
 
   createFundraiser(data: FundraiserInput) {
     return this.http.post<Fundraiser>('/api/fundraiser', data);
+  }
+
+  approveFundraiser(id: number) {
+    return this.http.put(`/api/fundraiser/${id}/approve`, {});
+  }
+
+  rejectFundraiser(id: number) {
+    return this.http.put(`/api/fundraiser/${id}/reject`, {});
   }
 
   closeFundraiser(id: number) {

@@ -1,0 +1,43 @@
+<!-- a click counts as being on the dialog itself only when it lands outside the content, since the content fills the whole popup -->
+<dialog #popup class="popup" (click)="$event.target === popup && popup.close()" (close)="router.navigate(['/admin'])">
+  <div class="content">
+    <div class="header">
+      <h2>{{ fundraiser()?.petName }}</h2>
+      <button class="close" aria-label="Close" (click)="popup.close()">✕</button>
+    </div>
+
+    <div class="photos">
+      @if (fundraiser(); as f) {
+        <img [src]="f.photoUrls[photoIndex()]" [alt]="f.petName" />
+        @if (f.photoUrls.length > 1) {
+          <button class="arrow left" aria-label="Previous photo" (click)="movePhoto(-1, f.photoUrls.length)">‹</button>
+          <button class="arrow right" aria-label="Next photo" (click)="movePhoto(1, f.photoUrls.length)">›</button>
+        }
+      }
+    </div>
+
+    <div class="details">
+      @if (message()) {
+        <p class="error">{{ message() }}</p>
+      }
+      @if (fundraiser(); as f) {
+        <p><b>Created by:</b> {{ f.creatorName }}</p>
+        <p><b>Species:</b> {{ f.otherSpecies ?? f.species }}</p>
+        <p><b>Goal amount:</b> {{ f.goalAmount | currency }}</p>
+        <p class="description"><b>Description:</b> {{ f.description }}</p>
+      } @else if (!message()) {
+        <p>Loading...</p>
+      }
+    </div>
+
+    <!-- one that was decided or closed in the meantime can still be opened from an old link, but not decided again -->
+    @if (fundraiser(); as f) {
+      @if (f.status === 'Pending' && f.isOpen) {
+        <div class="actions">
+          <button class="approve" (click)="approve(f.id)">Approve</button>
+          <button class="reject" (click)="reject(f.id)">Reject</button>
+        </div>
+      }
+    }
+  </div>
+</dialog>

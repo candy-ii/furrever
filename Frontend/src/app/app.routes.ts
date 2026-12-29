@@ -32,11 +32,12 @@ import { ThreadPage } from './thread-page/thread-page';
 import { AdminDashboard } from './admin-dashboard/admin-dashboard';
 import { CategoryManagePage } from './category-manage-page/category-manage-page';
 import { ModerationQueue } from './moderation-queue/moderation-queue';
+import { FundraiserApproval } from './fundraiser-approval/fundraiser-approval';
 import { adminGuard } from './admin-guard';
 
 // each entry says which page is shown inside <router-outlet /> for which url
 export const routes: Routes = [
-  // the home page has nothing of its own yet, so only the header shows there
+  // the home page is only the header, which fills the whole screen there
   { path: '', children: [] },
   { path: 'login', component: Login },
   { path: 'signup', component: Signup },
@@ -90,7 +91,16 @@ export const routes: Routes = [
   { path: 'forum/:id', component: ThreadPage },
 
   // Admin dashboard, categories, & moderation (FR19 & FR20)
-  { path: 'admin', component: AdminDashboard, canActivate: [adminGuard] },
+  // the child is the popup where the admin approves or rejects a fundraiser, which shows on top of the dashboard
+  {
+    path: 'admin',
+    component: AdminDashboard,
+    canActivate: [adminGuard],
+    children: [{ path: 'fundraisers/:fundraiserId', component: FundraiserApproval }],
+  },
   { path: 'admin/categories', component: CategoryManagePage, canActivate: [adminGuard] },
   { path: 'admin/moderation', component: ModerationQueue, canActivate: [adminGuard] },
+
+  // any other address goes to the home page, and has to stay last, since the router picks the first match
+  { path: '**', redirectTo: '' },
 ];
