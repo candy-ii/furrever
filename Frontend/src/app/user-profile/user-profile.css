@@ -1,76 +1,173 @@
+/* the page is only this wide when it shows a message instead of a profile, such as when the profile is private */
+:host:has(.box) {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
 .box {
-  border: 1px solid black;
-  padding: 8px;
-  width: fit-content;
+  padding: 24px 0;
+  text-align: center;
 }
 
-.error {
-  color: red;
+/* the lock, inside a yellow circle */
+.box .icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 20px;
+  padding: 26px;
+  border-radius: 50%;
+  background: var(--sun);
 }
 
-/* fills the width of the page with the picture on the left and the text on the right, like the listing popup */
-.profile {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 70vh;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  overflow: hidden;
+.box .title {
+  margin: 0;
+  font-size: 34px;
 }
 
-/* centres the "no profile picture" text, while the picture itself covers the whole box */
+.box p {
+  margin: 8px 0 24px;
+}
+
+/* a profile, with violet behind the top 110px of the page */
+:host:has(.top) {
+  background: linear-gradient(var(--violet) 110px, white 110px);
+}
+
+/* the picture, the name and the button next to each other */
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+/* a circle, which centres the "no profile picture" text, while the picture itself covers the whole circle */
 .picture {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: black;
-  color: white;
+  flex-shrink: 0;
+  width: 150px;
+  height: 150px;
+  border: 5px solid white;
+  border-radius: 50%;
+  background: var(--sun);
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
 }
 
-/* contain shows the whole picture without cropping it, leaving the black background in the unused space */
 .picture img {
   position: absolute;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
-/* a column, so that the edit button can be pushed down to the bottom, with extra space between the text and the picture */
+/* starts below the violet, and takes up all the free space, which pushes the button to the right */
+.who {
+  flex: 1;
+  padding-top: 92px;
+  overflow-wrap: anywhere;
+}
+
+.who .title {
+  margin: 0;
+  font-size: 48px;
+}
+
+.who small {
+  font-size: 18px;
+}
+
+.top button {
+  margin-top: 102px;
+}
+
+/* the fields next to each other, with every label above its text */
 .details {
-  display: flex;
-  flex-direction: column;
-  padding: 0 16px 0 32px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 32px;
+  padding: 24px 28px;
+  border-radius: 22px;
+  background: var(--field);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-/* half the usual gap, since margins add up inside a flex column instead of overlapping */
 .details p {
-  margin: 8px 0;
+  margin: 0;
 }
 
-/* the auto margin takes up all the free space above the button */
-.edit {
-  margin: auto 0 12px;
-  padding: 8px;
+/* all six buttons in one row, or three or two per row on smaller screens, so that none of them ends up alone */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  align-items: stretch; /* makes the buttons in a row equally tall when the text of one needs two lines */
+  margin-top: 28px;
 }
 
-.more {
-  margin-bottom: 12px;
-  padding: 8px;
+.buttons button {
+  padding: 11px 14px;
 }
 
-.details h2 {
-  text-align: center;
+/* the same 1260px as the header */
+@media (max-width: 1260px) {
+  .buttons {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
-/* stacks the picture above the text on phones, using the same 600px as the listings page */
+.details small {
+  display: block;
+}
+
+/* the same 600px as the listings page, where the button gets a row of its own */
 @media (max-width: 600px) {
-  .profile {
-    grid-template-columns: 1fr;
-    grid-template-rows: 40vh auto;
+  :host:has(.top) {
+    background: linear-gradient(var(--violet) 70px, white 70px);
+  }
+
+  .top {
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin-bottom: 18px;
+  }
+
+  .picture {
+    width: 104px;
+    height: 104px;
+  }
+
+  .who {
+    padding-top: 60px;
+  }
+
+  .who .title {
+    font-size: 34px;
+  }
+
+  .who small {
+    font-size: 15px;
+  }
+
+  .top button {
+    width: 100%;
+    margin-top: 16px;
   }
 
   .details {
-    padding: 0 16px;
+    grid-template-columns: 1fr 1fr;
+    padding: 18px 20px;
+    font-size: 16px;
+  }
+
+  .buttons {
+    grid-template-columns: 1fr 1fr;
   }
 }

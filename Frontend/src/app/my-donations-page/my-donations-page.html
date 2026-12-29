@@ -1,5 +1,4 @@
-<button [routerLink]="['/profile', id]">← Back to profile</button>
-<h2>My Donations</h2>
+<h2 class="title">My Donations</h2>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your donations.</p>

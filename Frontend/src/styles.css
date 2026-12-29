@@ -1,1 +1,347 @@
-/* You can add global styles to this file, and also import other style files */
+/* the look that every page shares, while the css file of each component only has what is special about it */
+
+/* the two typefaces, which are free ones from google fonts kept in public/fonts, so that the site looks the same without
+   internet */
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('/fonts/baloo-2.woff2') format('woff2');
+  font-weight: 400 800;
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('/fonts/nunito-sans.woff2') format('woff2');
+  font-weight: 200 1000;
+}
+
+/* the colours and two sizes, which all the other rules use by name, such as var(--violet) */
+:root {
+  --ink: #241c3f; /* text */
+  --soft: #6b6580; /* text that matters less, such as dates */
+  --sun: #ffcf33; /* the background, the progress bars and the space around whole photos */
+  --violet: #6d4aff; /* the main button of a page */
+  --red: #d12c33; /* missing pets, errors and deleting */
+  --green: #1b7f4c; /* found pets and approving */
+  --field: #f3f2f6; /* the other buttons and the boxes for typing */
+  --line: #cbc5da; /* the edges of the boxes for typing, and the other buttons under the mouse */
+  --header: 76px; /* the height of the header, which the chat page needs to fill the rest of the screen */
+  --space: 24px; /* the space around every page */
+}
+
+/* the header is taller when its tabs have a row of their own: 64px for the title and 52px for the tabs, see app.css */
+@media (max-width: 1260px) {
+  :root {
+    --header: 116px;
+  }
+}
+
+/* phones, with 60px for the title and 46px for the tabs, and only a thin strip of the background around the page */
+@media (max-width: 767px) {
+  :root {
+    --header: 106px;
+    --space: 8px;
+  }
+}
+
+/* always shows the scroll bar, or the header would move a little when going from a short page to a long one */
+html {
+  overflow-y: scroll;
+}
+
+body {
+  margin: 0;
+  background: var(--sun) url('/pets.svg');
+  color: var(--ink);
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  accent-color: var(--violet);
+}
+
+/* the middle of the screen, where 1156px leaves 1092px for what is in the page */
+main {
+  max-width: 1156px;
+  margin: 0 auto;
+  padding: var(--space);
+}
+
+/* every page is a white sheet on top of the background, where router-outlet is the empty element that angular puts before
+   the page */
+main > :not(router-outlet) {
+  display: block;
+  padding: 32px;
+  border-radius: 26px;
+  background: white;
+}
+
+h1,
+h2,
+h3,
+.name {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.name {
+  font-size: 24px;
+}
+
+/* the name at the top of a page */
+.title {
+  margin: 0 0 20px;
+  font-size: 42px;
+  overflow-wrap: anywhere; /* breaks up very long words, which would go over the edge of the page otherwise */
+}
+
+/* the page's name on the left and its main button on the right, or below it when there is no room */
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.create .title {
+  margin: 0;
+}
+
+b {
+  font-weight: 800;
+}
+
+small {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* links take the colour of the text around them, since the underline already shows that they are links */
+a {
+  color: inherit;
+}
+
+button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 12px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--line);
+}
+
+/* the main button of a page */
+.primary {
+  background: var(--violet);
+  color: white;
+}
+
+.primary:hover {
+  background: #5a3ad9;
+}
+
+/* the buttons that delete something, which turn fully red under the mouse */
+.delete {
+  color: var(--red);
+}
+
+.delete:hover {
+  background: var(--red);
+  color: white;
+}
+
+/* the way back to the page before, which looks like text so that it doesn't compete with the other buttons */
+.back {
+  display: block;
+  margin-bottom: 12px;
+  padding: 0;
+  background: none;
+  color: var(--soft);
+}
+
+.back:hover {
+  background: none;
+  color: var(--ink);
+}
+
+/* every box for typing or picking, while checkboxes and radio buttons keep their normal look */
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  box-sizing: border-box;
+  padding: 9px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+/* as tall as the other boxes, since the small calendar in it makes it a bit taller otherwise */
+input[type='date'] {
+  height: 46px;
+}
+
+/* can only be made taller, since a wider one would go over the edge of the page */
+textarea {
+  resize: vertical;
+}
+
+::placeholder {
+  color: var(--soft);
+  opacity: 1; /* firefox makes it see-through otherwise */
+}
+
+/* buttons and boxes that can't be used right now, where .primary is named too, since .primary:hover is stronger than
+   button:disabled */
+button:disabled,
+.primary:disabled,
+input:disabled {
+  background: var(--field);
+  color: var(--soft);
+  cursor: not-allowed;
+}
+
+/* a form with two boxes per row, where class="wide" gives something the whole row */
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 18px 20px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* the name of a box goes above it, because a box as wide as its column doesn't fit next to the name */
+.fields label {
+  font-weight: 800;
+}
+
+.fields label input,
+.fields label select,
+.fields label textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-weight: 400;
+}
+
+/* a checkbox stays in front of its text, and is a bit bigger than usual so that it is easy to hit on phones */
+.fields label input[type='checkbox'] {
+  display: inline;
+  width: 18px;
+  height: 18px;
+  margin-left: 0; /* lines it up with the boxes */
+  vertical-align: -3px;
+}
+
+/* only as wide as its text, so that a click on the empty space next to it doesn't tick it */
+.fields label:has([type='checkbox']) {
+  justify-self: start;
+}
+
+.error {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* the drawings, such as the bell and the heart, which are lines in the colour of the text around them */
+.icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0; /* keeps its size next to a long text */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+hr {
+  margin: 12px 0;
+  border: none;
+  border-top: 2px solid var(--field);
+}
+
+/* how much a fundraiser has raised, where browsers have their own names for the filled part of the bar */
+progress {
+  width: 100%;
+  height: 14px;
+  border: none;
+  border-radius: 7px;
+  background: var(--field);
+  appearance: none;
+}
+
+progress::-webkit-progress-bar {
+  border-radius: 7px;
+  background: var(--field);
+}
+
+progress::-webkit-progress-value {
+  border-radius: 7px;
+  background: var(--sun);
+}
+
+progress::-moz-progress-bar {
+  border-radius: 7px;
+  background: var(--sun);
+}
+
+dialog {
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(36 28 63 / 65%);
+}
+
+/* a ring around the link, button or box that the keyboard is on */
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+
+/* the same 600px as the listings page */
+@media (max-width: 600px) {
+  main > :not(router-outlet) {
+    padding: 18px 14px;
+    border-radius: 18px;
+  }
+
+  .title {
+    font-size: 34px;
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  /* the buttons fill a row of their own, so that they are easy to hit */
+  .buttons {
+    width: 100%;
+  }
+
+  .buttons button {
+    flex: 1 1 auto;
+  }
+}

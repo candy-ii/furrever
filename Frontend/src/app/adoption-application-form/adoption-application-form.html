@@ -1,4 +1,4 @@
-<button [routerLink]="['/listings', id]" queryParamsHandling="preserve">← Back</button>
+<button class="back" [routerLink]="['/listings', id]" queryParamsHandling="preserve">← Back</button>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to apply.</p>
@@ -7,7 +7,7 @@
 } @else {
   @if (listing(); as pet) {
     @if (profile(); as p) {
-      <h2>Apply to adopt {{ pet.petName }}</h2>
+      <h2 class="title">Apply to adopt {{ pet.petName }}</h2>
       <p>
         By applying, you consent to the following information being shared with the listing owner while the application is
         still up.
@@ -16,21 +16,23 @@
         private.
       </p>
 
-      <!-- "?? 'N/A'" shows N/A whenever an optional field is still empty (null) -->
+      <!-- "?? 'Unknown'" shows Unknown whenever an optional field is still empty (null) -->
       <div class="info">
-        @if (p.profilePictureUrl) {
-          <img [src]="p.profilePictureUrl" alt="Profile picture" />
-        } @else {
-          <p><b>Profile picture:</b> N/A</p>
-        }
+        <div class="picture">
+          @if (p.profilePictureUrl) {
+            <img [src]="p.profilePictureUrl" alt="Profile picture" />
+          } @else {
+            No profile picture
+          }
+        </div>
         <p><b>Name:</b> {{ p.firstName }} {{ p.lastName }}</p>
         <p><b>Age:</b> {{ ageOf(p.dateOfBirth) }}</p>
-        <p><b>Address:</b> {{ p.address ?? 'N/A' }}</p>
+        <p><b>Address:</b> {{ p.address ?? 'Unknown' }}</p>
         <p><b>City:</b> {{ p.city }}</p>
         <p><b>State:</b> {{ p.state }}</p>
         <p><b>Country:</b> {{ p.country }}</p>
-        <p><b>Number of animals:</b> {{ p.numberOfAnimals ?? 'N/A' }}</p>
-        <p><b>Animal types:</b> {{ p.animalTypes.length ? p.animalTypes.join(', ') : 'N/A' }}</p>
+        <p><b>Number of animals:</b> {{ p.numberOfAnimals ?? 'Unknown' }}</p>
+        <p><b>Animal types:</b> {{ p.numberOfAnimals === 0 ? 'None' : p.animalTypes.length ? p.animalTypes.join(', ') : 'Unknown' }}</p>
       </div>
 
       <form (ngSubmit)="apply()">
@@ -55,7 +57,7 @@
         @if (applyError()) {
           <p class="error">{{ applyError() }}</p>
         }
-        <button type="submit">Apply</button>
+        <button class="primary" type="submit">Apply</button>
       </form>
       <p>
         <small>If the information is not accurate, <a routerLink="/profile/edit">click here to edit your profile</a>.</small>

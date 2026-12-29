@@ -6,9 +6,9 @@
     <button class="arrow right" aria-label="Next photo" (click)="movePhoto(1)">›</button>
   }
 </div>
-<div class="status" [class.found]="p.status === 'Found'">{{ p.status === 'Found' ? 'FOUND' : 'MISSING' }}</div>
+<div class="status" [class.found]="p.status === 'Found'">{{ p.status }}</div>
 <div class="info">
-  <b>{{ p.petName }}</b>
+  <b class="name">{{ p.petName }}</b>
   <div>{{ p.city }}, {{ p.state }}, {{ p.country }}</div>
   <div>Last Seen: {{ formatDate(p.lastSeen) }}</div>
   <p class="description">{{ p.description }}</p>

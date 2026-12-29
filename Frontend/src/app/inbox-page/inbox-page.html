@@ -1,4 +1,4 @@
-<h2>Chats</h2>
+<h2 class="title">Chats</h2>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your chats.</p>
@@ -8,24 +8,26 @@
   }
   @if (messageApi.chats(); as list) {
     @for (chat of list; track chat.user.id) {
-      <a class="chat" [class.unread]="chat.unreadCount > 0" [routerLink]="['/messages', chat.user.id]">
+      <!-- "open" marks the chat that is open next to this list, see conversation-page -->
+      <a class="chat" [class.unread]="chat.unreadCount > 0" [routerLink]="['/messages', chat.user.id]" routerLinkActive="open">
         <span class="picture">
           @if (chat.user.profilePictureUrl) {
             <img [src]="chat.user.profilePictureUrl" alt="" />
           }
         </span>
         <span class="text">
-          {{ chat.user.name }}
-          <small>{{ chat.lastMessage.senderId === chat.user.id ? '' : 'You: ' }}{{ chat.lastMessage.text }}</small>
+          <span class="line">
+            <span class="user">{{ chat.user.name }}</span>
+            <small>{{ chat.lastMessage.sentAt | date: 'd MMM, h:mm a' }}</small>
+          </span>
+          <span class="line">
+            <small class="last">{{ chat.lastMessage.senderId === chat.user.id ? '' : 'You: ' }}{{ chat.lastMessage.text }}</small>
+            @if (chat.unreadCount > 0) {
+              <span class="badge">{{ chat.unreadCount }}</span>
+            }
+          </span>
         </span>
-        <small>{{ chat.lastMessage.sentAt | date: 'd MMM, h:mm a' }}</small>
-        @if (chat.unreadCount > 0) {
-          <span class="badge">{{ chat.unreadCount }}</span>
-        }
       </a>
-      @if (!$last) {
-        <hr />
-      }
     } @empty {
       <p>No chats yet.</p>
     }

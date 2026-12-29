@@ -1,5 +1,5 @@
-<button aria-label="Notifications" [attr.aria-expanded]="open()" (click)="toggle()">
-  🔔
+<button class="toggle" aria-label="Notifications" [attr.aria-expanded]="open()" (click)="toggle()">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" /></svg>
   @if (unreadCount() > 0) {
     <span class="badge">{{ unreadCount() }}</span>
   }
@@ -12,7 +12,7 @@
     @if (notificationApi.notifications(); as list) {
       <!-- only the 5 newest, since "See all" leads to the rest -->
       @for (n of list.slice(0, 5); track n.id) {
-        <div class="notification">
+        <div class="notification" [class.unread]="!n.isRead">
           <a class="open" [routerLink]="n.link" (click)="open.set(false)">
             <span class="picture">
               @if (n.actorPictureUrl) {
@@ -22,7 +22,7 @@
             <span>
               {{ n.description }}
               <br />
-              <small>{{ n.createdAt | date: 'medium' }}</small>
+              <small>{{ n.createdAt | date: 'd MMM, h:mm a' }}</small>
             </span>
           </a>
           <!-- the button is outside the link, so that clicking it doesn't open the page too -->
@@ -39,6 +39,6 @@
     } @else if (!notificationApi.error()) {
       <p>Loading...</p>
     }
-    <a routerLink="/user/notifications" (click)="open.set(false)">See all</a>
+    <a class="all" routerLink="/user/notifications" (click)="open.set(false)">See all</a>
   </div>
 }

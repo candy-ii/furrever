@@ -1,5 +1,4 @@
-<button [routerLink]="['/profile', id]">← Back to profile</button>
-<h2>Pending Applications</h2>
+<h2 class="title">Pending Applications</h2>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your applications.</p>
@@ -16,7 +15,7 @@
         <a class="pet" [routerLink]="['/listings', a.listingId]">
           <img [src]="a.photoUrl" alt="" />
           <span>
-            <b>{{ a.petName }}</b>
+            <b class="name">{{ a.petName }}</b>
             <br />
             <small>Applied at {{ a.createdAt | date: 'shortTime' }}, {{ a.createdAt | date: 'd MMM y' }}.</small>
             @if (a.status !== 'Pending') {

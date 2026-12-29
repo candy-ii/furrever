@@ -1,6 +1,8 @@
 <!-- everyone sees the button, but guests go to log in first and are then sent on to the form -->
 <div class="create">
+  <h2 class="title">Give a pet a home</h2>
   <button
+    class="primary"
     [routerLink]="authApi.currentUser() ? '/listings/new' : '/login'"
     [queryParams]="authApi.currentUser() ? {} : { returnUrl: '/listings/new' }"
   >
@@ -12,13 +14,19 @@
 
 <div class="grid">
   @for (listing of listings(); track listing.id) {
-    <!-- each card is the first photo on top and a strip with the pet's name below it -->
+    <!-- each card is the first photo, with the pet's name, breed and age below it -->
     <div class="cell">
       <a class="card" [routerLink]="['/listings', listing.id]" queryParamsHandling="preserve">
         <img class="photo" [src]="listing.photoUrls[0]" [alt]="listing.petName" />
-        <div class="info">{{ listing.petName }}</div>
+        <div class="info">
+          <b class="name">{{ listing.petName }}</b>
+          <small>
+            {{ listing.breed ?? listing.otherSpecies ?? listing.species }},
+            {{ listing.age ?? (listing.ageGroup === 'YoungAdult' ? 'Young adult' : listing.ageGroup) }}
+          </small>
+        </div>
       </a>
-      <app-favourite-button class="like" [listing]="listing" />
+      <app-favourite-button [listing]="listing" />
     </div>
   }
 </div>

@@ -1,55 +1,55 @@
-<h2>Sign up</h2>
+<h2 class="title">Sign up</h2>
 
-<form (ngSubmit)="submit()">
-  <p>
-    Email: <input name="email" type="email" [(ngModel)]="form.email" />
+<form class="fields" (ngSubmit)="submit()">
+  <label>
+    Email <input name="email" type="email" [(ngModel)]="form.email" />
     @if (missing(form.email)) {
       <span class="error">This field is required.</span>
     }
-  </p>
-  <p>
-    Password (8+ characters): <input name="password" type="password" [(ngModel)]="form.password" />
+  </label>
+  <label>
+    Password (8+ characters) <input name="password" type="password" [(ngModel)]="form.password" />
     @if (missing(form.password)) {
       <span class="error">This field is required.</span>
     }
-  </p>
-  <p>
-    First name: <input name="firstName" [(ngModel)]="form.firstName" />
+  </label>
+  <label>
+    First name <input name="firstName" [(ngModel)]="form.firstName" />
     @if (missing(form.firstName)) {
       <span class="error">This field is required.</span>
     }
-  </p>
-  <p>
-    Last name: <input name="lastName" [(ngModel)]="form.lastName" />
+  </label>
+  <label>
+    Last name <input name="lastName" [(ngModel)]="form.lastName" />
     @if (missing(form.lastName)) {
       <span class="error">This field is required.</span>
     }
-  </p>
-  <p>
-    Date of birth: <input name="dateOfBirth" type="date" [(ngModel)]="form.dateOfBirth" />
+  </label>
+  <label>
+    Date of birth <input name="dateOfBirth" type="date" [(ngModel)]="form.dateOfBirth" />
     @if (missing(form.dateOfBirth)) {
       <span class="error">This field is required.</span>
     }
-  </p>
-  <p>
-    City: <input name="city" [(ngModel)]="form.city" />
+  </label>
+  <label>
+    City <input name="city" [(ngModel)]="form.city" />
     @if (missing(form.city)) {
       <span class="error">This field is required.</span>
     }
-  </p>
-  <p>
-    State: <input name="state" [(ngModel)]="form.state" />
+  </label>
+  <label>
+    State <input name="state" [(ngModel)]="form.state" />
     @if (missing(form.state)) {
       <span class="error">This field is required.</span>
     }
-  </p>
-  <p>
-    Country: <input name="country" [(ngModel)]="form.country" />
+  </label>
+  <label>
+    Country <input name="country" [(ngModel)]="form.country" />
     @if (missing(form.country)) {
       <span class="error">This field is required.</span>
     }
-  </p>
-  <button type="submit">Sign up</button>
+  </label>
+  <button class="primary wide" type="submit">Sign up</button>
 </form>
 
 @if (error()) {

@@ -1,4 +1,4 @@
-<button routerLink="/fundraisers">← All fundraisers</button>
+<button class="back" routerLink="/fundraisers">← All fundraisers</button>
 
 @if (message()) {
   <p>{{ message() }}</p>
@@ -14,7 +14,7 @@
     </div>
 
     <div class="details">
-      <h2>{{ f.petName }}</h2>
+      <h2 class="title">{{ f.petName }}</h2>
       <small>{{ f.otherSpecies ?? f.species }} · Started by {{ f.creatorName }} on {{ f.createdAt | date: 'd MMM y' }}</small>
 
       <progress [value]="f.amountRaised" [max]="f.goalAmount"></progress>
@@ -35,7 +35,7 @@
       } @else if (!f.isOpen) {
         <p><b>This fundraiser is closed.</b></p>
       } @else if (f.creatorId !== authApi.currentUser()?.id) {
-        <button class="donate" [routerLink]="['/fundraisers', f.id, 'donate']">Donate</button>
+        <button class="primary donate" [routerLink]="['/fundraisers', f.id, 'donate']">Donate</button>
       }
 
       <!-- the creator gets the same buttons as in my-fundraisers-page, with the same rules -->
@@ -45,7 +45,7 @@
             <button (click)="close(f.id)">Close</button>
           }
           @if (f.amountRaised === 0) {
-            <button (click)="delete(f.id)">Delete</button>
+            <button class="delete" (click)="delete(f.id)">Delete</button>
           }
         </div>
       }

@@ -1,30 +1,73 @@
-<!-- the header, which shows on every page -->
+<!-- the header, which shows on every page and fills the whole screen on the home page, see app.css -->
 <header>
-  <h1><a routerLink="/">Furrever</a></h1>
+  <!-- routerLinkActive adds the class "home" while the home page is open, and exact keeps it off all the other pages -->
+  <h1><a routerLink="/" routerLinkActive="home" [routerLinkActiveOptions]="{ exact: true }">Furrever</a></h1>
+  <p class="tagline">The social network for pet people.</p>
 
   <div>
-    @if (authApi.currentUser(); as user) {
+    @if (authApi.currentUser()) {
       <app-chat-dropdown />
-      <app-notification-dropdown /> |
-      <a [routerLink]="['/profile', user.id]">Hi, {{ user.firstName }}</a> |
-      <button (click)="logout()">Log out</button>
+      <app-notification-dropdown />
+      <app-profile-dropdown />
     } @else {
-      <a routerLink="/login">Log in</a> |
-      <a routerLink="/signup">Sign up</a>
+      <button routerLink="/login">Log in</button>
+      <button class="primary" routerLink="/signup">Sign up</button>
     }
   </div>
-</header>
-<hr />
 
-<!-- the row of links to the main pages, which also shows on every page -->
-<nav class="top-nav">
-  <a routerLink="/listings">Give a pet a home</a>
-  <a routerLink="/fundraisers">Fundraisers</a>
-  <a routerLink="/lost-found">Lost &amp; Found</a>
-  <a routerLink="/blog">Blog</a>
-  <a routerLink="/forum">Forum</a>
-  <a routerLink="/admin">Admin</a>
-</nav>
+  <!-- the links to the main pages, which are tabs, or cards with a photo on the home page, where loading="lazy" stops the
+       other pages from downloading the photos -->
+  <!-- the photos are from wikimedia commons, and the title credits the photographer, which aria-hidden hides from screen
+       readers -->
+  <nav class="top-nav">
+    <a routerLink="/listings" routerLinkActive="active">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M12 11.5c-2.6 0-5.5 4-5.5 6.3 0 1.6 1.2 2.4 2.6 2.4 1.1 0 1.8-.6 2.9-.6s1.8.6 2.9.6c1.4 0 2.6-.8 2.6-2.4 0-2.3-2.9-6.3-5.5-6.3z" />
+        <ellipse cx="6" cy="10.5" rx="1.8" ry="2.3" />
+        <ellipse cx="9.7" cy="5.5" rx="1.8" ry="2.4" />
+        <ellipse cx="14.3" cy="5.5" rx="1.8" ry="2.4" />
+        <ellipse cx="18" cy="10.5" rx="1.8" ry="2.3" />
+      </svg>
+      <img alt="" aria-hidden="true" loading="lazy" title="Photo: Wikibongmon, CC BY-SA 4.0" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Beagle_013.jpg/1280px-Beagle_013.jpg" />
+      <span>Give a pet a home</span>
+      <small>Adopt a pet, or find a family for yours</small>
+    </a>
+    <a routerLink="/fundraisers" routerLinkActive="active">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4.5 3 4.5H5" /></svg>
+      <img alt="" aria-hidden="true" loading="lazy" title="Photo: Free-Photos, CC0" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/A_dog_wrapped_up_into_a_blanket.jpg/960px-A_dog_wrapped_up_into_a_blanket.jpg" />
+      <span>Fundraisers</span>
+      <small>Help pay for a pet that needs a vet</small>
+    </a>
+    <a routerLink="/lost-found" routerLinkActive="active">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+        <circle cx="12" cy="9.5" r="2.5" />
+      </svg>
+      <img alt="" aria-hidden="true" loading="lazy" title="Photo: Eric Sonstroem, CC BY 2.0" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Blue_Eyes_%2827408857786%29.jpg/960px-Blue_Eyes_%2827408857786%29.jpg" />
+      <span>Lost &amp; Found</span>
+      <small>Help a missing pet get back home</small>
+    </a>
+    <a routerLink="/blog" routerLinkActive="active">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5zM12 6.5v13" />
+      </svg>
+      <img alt="" aria-hidden="true" loading="lazy" title="Photo: Harold Cecchetti, CC BY-SA 4.0" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Holland_lop_rabbit.jpg/960px-Holland_lop_rabbit.jpg" />
+      <span>Blog</span>
+      <small>Stories and tips to read</small>
+    </a>
+    <a routerLink="/forum" routerLinkActive="active">
+      <svg class="icon" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6" />
+      </svg>
+      <img alt="" aria-hidden="true" loading="lazy" title="Photo: Jeevitha VM, CC BY-SA 4.0" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Maine_Coon_%2812835%29.jpg/960px-Maine_Coon_%2812835%29.jpg" />
+      <span>Forum</span>
+      <small>Talk with other pet people</small>
+    </a>
+  </nav>
+</header>
 
 <!-- Pages registered in app.routes.ts will render here. -->
-<router-outlet />
+<main>
+  <router-outlet />
+</main>

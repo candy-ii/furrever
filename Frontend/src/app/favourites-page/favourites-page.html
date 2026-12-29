@@ -1,5 +1,4 @@
-<button [routerLink]="['/profile', id]">← Back to profile</button>
-<h2>My Favourites</h2>
+<h2 class="title">My Favourites</h2>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your favourites.</p>
@@ -15,9 +14,15 @@
         <div class="cell">
           <a class="card" [routerLink]="['/listings', listing.id]">
             <img class="photo" [src]="listing.photoUrls[0]" [alt]="listing.petName" />
-            <div class="info">{{ listing.petName }}{{ listing.status === 'Adopted' ? ' (Adopted)' : '' }}</div>
+            <div class="info">
+              <b class="name">{{ listing.petName }}{{ listing.status === 'Adopted' ? ' (Adopted)' : '' }}</b>
+              <small>
+                {{ listing.breed ?? listing.otherSpecies ?? listing.species }},
+                {{ listing.age ?? (listing.ageGroup === 'YoungAdult' ? 'Young adult' : listing.ageGroup) }}
+              </small>
+            </div>
           </a>
-          <app-favourite-button class="like" [listing]="listing" />
+          <app-favourite-button [listing]="listing" />
         </div>
       }
     </div>

@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ListingApi, Listing } from '../listing-api';
 import { AuthApi, errorMessage } from '../auth-api';
 import { ApplicationApi } from '../application-api';
+import { FavouriteApi } from '../favourite-api';
 import { FavouriteButton } from '../favourite-button/favourite-button';
 
 // the popup for /listings/:id, which shows on top of the listings page
@@ -14,6 +15,7 @@ import { FavouriteButton } from '../favourite-button/favourite-button';
 })
 export class ListingDetails implements OnInit, AfterViewInit {
   protected readonly authApi = inject(AuthApi);
+  protected readonly favouriteApi = inject(FavouriteApi);
   private readonly listingApi = inject(ListingApi);
   private readonly applicationApi = inject(ApplicationApi);
   private readonly route = inject(ActivatedRoute);

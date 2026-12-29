@@ -1,52 +1,326 @@
-/* puts the logo in the middle and the log in / profile links on the right */
+/* the white strip at the top of every page, with the title, the tabs and the user's buttons next to each other */
 header {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  grid-template-areas: 'title tabs user';
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 0 28px;
+  box-sizing: border-box; /* makes the height of the home page below include the padding */
+  height: var(--header);
+  padding: 0 24px;
+  background: white;
+  font-weight: 700;
+}
+
+header a {
+  text-decoration: none;
 }
 
 header h1 {
-  grid-column: 2;
-  font-size: 3rem;
+  grid-area: title;
+  margin: 0 0 10px; /* puts it on the same line as the words in the tabs */
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-header div {
-  justify-self: end;
-}
-
-/* centres the row of links under the header's line */
-nav.top-nav {
+/* the tabs stand at the bottom of the header, where they touch the page */
+.top-nav {
+  grid-area: tabs;
   display: flex;
-  justify-content: center;
+  gap: 4px;
+}
+
+.top-nav a {
+  position: relative; /* lets the two curves below position themselves from the tab */
+  display: flex;
   align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-  padding: 0.5rem 1rem;
+  gap: 8px;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 16px 16px 0 0;
+  white-space: nowrap;
 }
 
-nav.top-nav a {
-  text-decoration: none;
-  color: #444;
-  font-weight: 500;
+.top-nav a:hover {
+  background: var(--field);
 }
 
-nav.top-nav a:hover {
-  color: #6d4aff;
+/* the open page's tab is as yellow as the page, so that the two look like one piece */
+.top-nav a.active {
+  background: var(--sun);
 }
 
-/* stacks the logo and links on phones, using the same 600px as the listings page */
-@media (max-width: 600px) {
+/* the curves on both sides of that tab, which are small yellow squares with a quarter of a circle left out */
+.active::before,
+.active::after {
+  content: '';
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at top left, transparent 13.5px, var(--sun) 14px);
+}
+
+.active::after {
+  left: 100%;
+  transform: scaleX(-1);
+}
+
+/* the user's buttons, where the fixed height keeps them in the same place on every page */
+header div {
+  grid-area: user;
+  align-self: start;
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 10px;
+  height: 76px;
+}
+
+/* the text next to the title, and the photos and small texts of the links, which only the home page shows */
+.tagline,
+.top-nav img,
+.top-nav small {
+  display: none;
+}
+
+/* the tabs move to a row of their own when they don't fit next to the rest */
+@media (max-width: 1260px) {
   header {
-    grid-template-columns: 1fr;
-  }
-
-  header h1 {
-    grid-column: 1;
-    justify-self: center;
-    margin-bottom: 8px;
+    grid-template-areas:
+      'title user'
+      'tabs tabs';
+    grid-template-columns: 1fr auto;
   }
 
   header div {
-    justify-self: center;
+    height: 64px;
+  }
+}
+
+/* phones, where only the open page's tab has room for its text */
+@media (max-width: 767px) {
+  header {
+    gap: 0 10px;
+    padding: 0 16px;
+  }
+
+  header h1 {
+    margin-bottom: 14px;
+    font-size: 28px;
+  }
+
+  header div {
+    gap: 8px;
+    height: 60px;
+  }
+
+  header button {
+    padding: 11px 13px; /* narrower, so that both fit next to the title on small phones */
+  }
+
+  .top-nav {
+    gap: 0;
+  }
+
+  /* the other tabs share the space that the open one leaves, where a size of 0 hides their text, while screen readers
+     still read it */
+  .top-nav a {
+    flex: 1;
+    justify-content: center;
+    gap: 0;
+    height: 46px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .top-nav a.active {
+    flex: none;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+}
+
+/* everything from here on is only for the home page, where the title has the class "home" and the header fills the whole
+   screen */
+header:has(.home) {
+  grid-template-areas:
+    'title text user'
+    'tabs tabs tabs';
+  grid-template-rows: auto minmax(0, 1fr); /* the 0 stops the photos from making the page taller than the screen */
+  align-items: baseline;
+  height: 100dvh;
+  min-height: 600px; /* small screens scroll instead of getting thin photos */
+  padding-bottom: 24px;
+  background: none;
+}
+
+header:has(.home) + main {
+  display: none;
+}
+
+header:has(.home) h1 {
+  margin: 0;
+  padding: 12px 0 2px;
+  font-size: 84px;
+}
+
+/* clamp makes a text grow with the screen: at least the first size, at most the last one, and 2% of the screen's width
+   in between */
+header:has(.home) .tagline {
+  grid-area: text;
+  display: block;
+  margin: 0;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: clamp(20px, 2vw, 28px);
+}
+
+/* one big card with four small ones below it */
+header:has(.home) .top-nav {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+}
+
+/* a card has its two texts below the photo, which gets all the height that they leave */
+header:has(.home) .top-nav a {
+  flex-direction: column;
+  justify-content: start;
+  align-items: stretch;
+  gap: 2px;
+  height: auto;
+  padding: 0 0 14px;
+  border-radius: 22px;
+  background: white;
+  white-space: normal;
+  overflow: hidden;
+}
+
+header:has(.home) .icon {
+  display: none;
+}
+
+header:has(.home) img {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0; /* lets the photo get smaller than it really is */
+  margin-bottom: 10px;
+  background: var(--field);
+  object-fit: cover;
+}
+
+header:has(.home) span {
+  padding: 0 7%;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: clamp(18px, 2vw, 32px);
+  line-height: 1.1;
+}
+
+header:has(.home) small {
+  display: block;
+  padding: 0 7%;
+  font-size: clamp(14px, 1.15vw, 18px);
+  line-height: 1.35;
+}
+
+header:has(.home) a:hover span {
+  text-decoration: underline;
+}
+
+/* the big card stands out, since adopting is what the site is about */
+header:has(.home) .top-nav a:first-child {
+  grid-column: 1 / -1;
+  background: var(--violet);
+  color: white;
+}
+
+header:has(.home) .top-nav a:first-child span {
+  font-size: clamp(28px, 4vw, 96px);
+}
+
+header:has(.home) .top-nav a:first-child small {
+  min-height: 0; /* only the small cards need the room for two lines below */
+  color: white;
+  font-size: clamp(16px, 1.6vw, 36px);
+}
+
+/* its texts are on the left of the photo, while phones and upright tablets have them below it, like the other cards */
+@media (min-width: 768px) and (orientation: landscape) {
+  header:has(.home) .top-nav a:first-child {
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px 0;
+    padding: 0;
+  }
+
+  header:has(.home) .top-nav a:first-child img {
+    grid-area: 1 / 2 / span 2;
+    height: 100%;
+    margin: 0;
+  }
+
+  header:has(.home) .top-nav a:first-child span {
+    align-self: end;
+  }
+}
+
+@media (max-width: 1260px) {
+  header:has(.home) {
+    grid-template-areas:
+      'title user'
+      'text text'
+      'tabs tabs';
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  header:has(.home) .tagline {
+    margin-bottom: 10px;
+  }
+
+  /* some of the texts need two lines here, so all of them get room for two, which keeps the photos equally tall */
+  header:has(.home) small {
+    min-height: 2.7em;
+  }
+}
+
+/* on phones the home page scrolls, with the title below the user's buttons and two small cards per row */
+@media (max-width: 767px) {
+  header:has(.home) {
+    grid-template-areas:
+      'user'
+      'title'
+      'text'
+      'tabs';
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    height: auto;
+    padding-bottom: 16px;
+  }
+
+  header:has(.home) h1 {
+    padding: 0;
+    font-size: 64px;
+  }
+
+  header:has(.home) .top-nav {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+    gap: 10px;
+  }
+
+  header:has(.home) img {
+    flex: none;
+    aspect-ratio: 4 / 3;
+  }
+
+  header:has(.home) .top-nav a:first-child img {
+    aspect-ratio: 2 / 1;
   }
 }

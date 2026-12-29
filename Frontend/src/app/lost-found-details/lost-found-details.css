@@ -1,10 +1,17 @@
-/* a column that fills the height of its row, so that the contact buttons of neighbouring cards line up */
+/* a red card, and a column that fills the height of its row, so that the contact buttons of neighbouring cards line up */
 :host {
   display: flex;
   flex-direction: column;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  min-width: 0; /* stops a very long word from making its column wider than the others */
+  border-radius: 22px;
+  background: var(--red);
+  color: white;
   overflow: hidden;
+}
+
+/* green once the pet is found */
+:host:has(.found) {
+  background: var(--green);
 }
 
 /* a square, like the photos on the listings page */
@@ -25,53 +32,59 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border: none;
+  width: 42px;
+  height: 42px;
+  padding: 0 0 4px; /* the arrows sit a little low in this typeface, which this makes up for */
   border-radius: 50%;
-  background: rgb(128 128 128 / 60%);
-  color: white;
-  font-size: 20px;
+  background: white;
+  color: var(--ink);
+  font-size: 26px;
   line-height: 1;
-  cursor: pointer;
+}
+
+.arrow:hover,
+.contact:hover {
+  background: var(--line);
 }
 
 .left {
-  left: 8px;
+  left: 10px;
 }
 
 .right {
-  right: 8px;
+  right: 10px;
 }
 
-/* a red strip across the card, which is green once the pet is found */
+/* the big word at the top of the text, which is missing or found */
 .status {
-  padding: 6px;
-  background: #d32f2f;
-  color: white;
-  font-weight: bold;
-  text-align: center;
-}
-
-.status.found {
-  background: #2e7d32;
+  padding: 18px 20px 4px;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .info {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 12px;
+  padding: 0 20px 20px;
   overflow-wrap: anywhere;
 }
 
-/* keeps the line breaks that the creator typed */
+/* keeps the line breaks that the creator typed, and the auto margin takes up all the free space below the text */
 .description {
+  margin: 10px 0 auto;
   white-space: pre-line;
 }
 
-/* the auto margin takes up all the free space above the button */
 .contact {
-  margin-top: auto;
-  padding: 8px;
+  margin-top: 18px;
+  background: white;
+  color: var(--ink);
+}
+
+/* the ring that shows for the keyboard is violet, which is hard to see on red and green */
+.contact:focus-visible {
+  outline-color: white;
 }

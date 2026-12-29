@@ -17,7 +17,6 @@ export class FavouriteButton {
   private readonly router = inject(Router);
 
   readonly listing = input.required<Listing>();
-  readonly explain = input(false); // shows the longer text to logged-in users, which only fits in the popup
 
   // guests are sent to log in first, with the current link passed along so that they come back to the same place
   protected click() {

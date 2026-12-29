@@ -1,5 +1,4 @@
-<button [routerLink]="['/profile', id]">← Back to profile</button>
-<h2>My Lost &amp; Found Posts</h2>
+<h2 class="title">My Lost &amp; Found Posts</h2>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your posts.</p>
@@ -14,14 +13,16 @@
       <div class="row">
         <img [src]="p.photoUrls[0]" alt="" />
         <div class="info">
-          <b>{{ p.petName }}</b>
+          <b class="name">{{ p.petName }}</b>
           <br />
           <small>{{ p.city }}, {{ p.state }}, {{ p.country }}</small>
           <br />
-          <small><b>{{ p.status === 'Found' ? 'FOUND' : 'MISSING' }}</b></small>
+          <small><b>{{ p.status }}</b></small>
         </div>
-        <button (click)="toggleStatus(p)">{{ p.status === 'Missing' ? 'Mark as Found' : 'Mark as Missing' }}</button>
-        <button (click)="delete(p.id)">Delete</button>
+        <div class="buttons">
+          <button (click)="toggleStatus(p)">{{ p.status === 'Missing' ? 'Mark as Found' : 'Mark as Missing' }}</button>
+          <button class="delete" (click)="delete(p.id)">Delete</button>
+        </div>
       </div>
       @if (!$last) {
         <hr />

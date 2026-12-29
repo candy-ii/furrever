@@ -1,42 +1,68 @@
-/* the same width as the grid of listings below it */
+/* the search box takes up all the space that the buttons leave */
 .bar {
   position: relative;
   display: flex;
   gap: 8px;
-  max-width: 1000px;
-  margin: 16px auto;
-  padding: 0 16px;
+  margin-bottom: 28px;
 }
 
 .search {
   flex: 1;
   min-width: 0; /* lets it shrink on phones */
-  padding: 8px;
 }
 
 /* floats over the listings right below the bar, instead of pushing them down */
 .filters {
   position: absolute;
   top: 100%;
-  left: 16px;
-  right: 16px;
+  left: 0;
+  right: 0;
   z-index: 1;
-  max-width: 500px;
-  margin-top: 4px;
-  padding: 0 16px 16px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  box-sizing: border-box;
+  max-width: 540px;
+  margin-top: 8px;
+  padding: 20px;
+  border-radius: 18px;
   background: white;
+  box-shadow: 0 8px 30px rgb(36 28 63 / 25%);
 }
 
-/* keeps each radio button on the same line as its text */
+.filters p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+/* a row of its own for the name of each filter */
+.filters b {
+  width: 100%;
+}
+
+/* each choice looks like a small button, and the radio button inside it is see-through, so that it still works with the keyboard */
 .filters label {
-  display: inline-block;
-  margin-left: 8px;
+  padding: 5px 14px;
+  border-radius: 10px;
+  background: var(--field);
+  cursor: pointer;
+}
+
+.filters input {
+  position: absolute;
+  opacity: 0;
+}
+
+.filters label:has(:checked) {
+  background: var(--violet);
+  color: white;
+}
+
+.filters label:has(:focus-visible) {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
 }
 
 /* puts reset filters on the left edge and filter results on the right edge, where people usually look for the main button */
 .buttons {
-  display: flex;
   justify-content: space-between;
 }

@@ -1,21 +1,27 @@
+:host {
+  display: block;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
 /* the whole row is one link to the fundraiser */
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: inherit;
+  gap: 16px;
+  line-height: 1.35;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.row img {
-  flex-shrink: 0;
-  width: 64px;
-  height: 64px;
-  border-radius: 8px;
-  object-fit: cover;
+.row:hover b {
+  text-decoration: underline;
 }
 
-.error {
-  color: red;
+.row img {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: 14px;
+  object-fit: cover;
 }

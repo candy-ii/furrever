@@ -1,6 +1,28 @@
-/* as wide as the place it is put in */
+/* the heart next to the text, as wide as the place it is put in */
 button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  padding: 8px;
-  cursor: pointer;
+}
+
+/* only the outline is red until the pet is liked */
+.icon {
+  stroke: var(--red);
+}
+
+/* turns fully red once the pet is liked, where the heart turns white like the text and gets its inside coloured in */
+.liked {
+  background: var(--red);
+  color: white;
+}
+
+.liked:hover {
+  filter: brightness(0.88);
+}
+
+.liked .icon {
+  fill: currentColor;
+  stroke: currentColor;
 }

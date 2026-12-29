@@ -1,38 +1,42 @@
-/* the fundraiser on the left and the buttons on the right */
+:host {
+  display: block;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* the fundraiser on the left and the buttons on the right, which move below it when there is no room */
 .row {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 12px 16px;
 }
 
 /* takes up all the free space, so that clicking anywhere on the row except the buttons opens the fundraiser */
 .open {
-  flex: 1;
+  flex: 1 1 300px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: inherit;
+  gap: 16px;
+  line-height: 1.35;
   text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.open:hover .name {
+  text-decoration: underline;
 }
 
 .open img {
-  width: 64px;
-  height: 64px;
-  border-radius: 8px;
+  flex-shrink: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 14px;
   object-fit: cover;
 }
 
 progress {
-  width: 160px;
+  width: 140px;
   height: 10px;
-}
-
-.buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.error {
-  color: red;
+  vertical-align: baseline; /* browsers put it a bit lower than the text next to it otherwise */
 }

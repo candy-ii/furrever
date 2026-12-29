@@ -1,74 +1,74 @@
-<button routerLink="/lost-found">← Back</button>
-<h2>Post a missing pet</h2>
+<button class="back" routerLink="/lost-found">← Back</button>
+<h2 class="title">Post a missing pet</h2>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to post a missing pet.</p>
 } @else {
   @if (form(); as f) {
-    <form (ngSubmit)="save()">
-      <p>
-        Pet name <span class="error">*</span>: <input name="petName" [(ngModel)]="f.petName" />
+    <form class="fields" (ngSubmit)="save()">
+      <label class="wide">
+        Pet name <span class="error">*</span> <input name="petName" [(ngModel)]="f.petName" />
         @if (missing(f.petName)) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      <p>
-        <label>
-          Description <span class="error">*</span>:
-          <textarea name="description" rows="4" [(ngModel)]="f.description"></textarea>
-        </label>
+      </label>
+      <label class="wide">
+        Description <span class="error">*</span>
+        <textarea name="description" rows="4" [(ngModel)]="f.description"></textarea>
         @if (missing(f.description)) {
           <span class="error">This field is required.</span>
         }
-      </p>
+      </label>
       <!-- filled in from the user's profile, but the pet can have gone missing somewhere else -->
-      <p>
-        City <span class="error">*</span>: <input name="city" [(ngModel)]="f.city" />
+      <label>
+        City <span class="error">*</span> <input name="city" [(ngModel)]="f.city" />
         @if (missing(f.city)) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      <p>
-        State <span class="error">*</span>: <input name="state" [(ngModel)]="f.state" />
+      </label>
+      <label>
+        State <span class="error">*</span> <input name="state" [(ngModel)]="f.state" />
         @if (missing(f.state)) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      <p>
-        Country <span class="error">*</span>: <input name="country" [(ngModel)]="f.country" />
+      </label>
+      <label>
+        Country <span class="error">*</span> <input name="country" [(ngModel)]="f.country" />
         @if (missing(f.country)) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      <p>
-        Last seen <span class="error">*</span>: <input name="lastSeen" type="date" [max]="today" [(ngModel)]="f.lastSeen" />
+      </label>
+      <label>
+        Last seen <span class="error">*</span> <input name="lastSeen" type="date" [max]="today" [(ngModel)]="f.lastSeen" />
         @if (missing(f.lastSeen)) {
           <span class="error">This field is required.</span>
         } @else if (triedToSave() && f.lastSeen > today) {
           <span class="error">This date can't be in the future.</span>
         }
-      </p>
-      <p>
-        Photo links <span class="error">*</span>:
+      </label>
+      <div class="photos wide">
+        <b>Photo links <span class="error">*</span></b>
+        @for (link of photoLinks; track $index) {
+          <div class="photo-row">
+            <div class="photo-link">
+              <input [name]="'photoLink' + $index" [attr.aria-label]="'Photo link ' + ($index + 1)" [(ngModel)]="photoLinks[$index]" />
+              <!-- type="button" keeps these buttons from saving the form, which is what buttons inside a form do by default -->
+              <button type="button" [attr.aria-label]="$index === 0 ? 'Clear photo link' : 'Remove photo link'" (click)="removePhoto($index)">✕</button>
+            </div>
+            <button type="button" aria-label="Move photo up" [disabled]="$first" (click)="movePhoto($index, -1)">↑</button>
+            <button type="button" aria-label="Move photo down" [disabled]="$last" (click)="movePhoto($index, 1)">↓</button>
+          </div>
+        }
         @if (missing(photoLinks.join(''))) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      @for (link of photoLinks; track $index) {
-        <div class="photo-row">
-          <div class="photo-link">
-            <input [name]="'photoLink' + $index" [attr.aria-label]="'Photo link ' + ($index + 1)" [(ngModel)]="photoLinks[$index]" />
-            <!-- type="button" keeps these buttons from saving the form, which is what buttons inside a form do by default -->
-            <button type="button" [attr.aria-label]="$index === 0 ? 'Clear photo link' : 'Remove photo link'" (click)="removePhoto($index)">✕</button>
-          </div>
-          <button type="button" aria-label="Move photo up" [disabled]="$first" (click)="movePhoto($index, -1)">↑</button>
-          <button type="button" aria-label="Move photo down" [disabled]="$last" (click)="movePhoto($index, 1)">↓</button>
-        </div>
-      }
-      <p><button type="button" (click)="addPhoto()">Click to add another photo (+)</button></p>
-      <p><small>Your post, including the location, will be visible to everyone.</small></p>
-      <button type="submit">Save</button>
-      <button type="button" routerLink="/lost-found">Cancel</button>
+        <button type="button" (click)="addPhoto()">Click to add another photo (+)</button>
+      </div>
+      <small class="wide">Your post, including the location, will be visible to everyone.</small>
+      <div class="buttons wide">
+        <button class="primary" type="submit">Save</button>
+        <button type="button" routerLink="/lost-found">Cancel</button>
+      </div>
     </form>
   } @else if (!error()) {
     <p>Loading...</p>

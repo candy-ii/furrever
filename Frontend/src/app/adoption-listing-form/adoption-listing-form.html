@@ -1,6 +1,6 @@
 <!-- goes back to the pet's popup when editing, and to all the listings when creating -->
-<button [routerLink]="id === null ? ['/listings'] : ['/listings', id]" queryParamsHandling="preserve">← Back</button>
-<h2>{{ id === null ? 'New adoption listing' : 'Edit listing' }}</h2>
+<button class="back" [routerLink]="id === null ? ['/listings'] : ['/listings', id]" queryParamsHandling="preserve">← Back</button>
+<h2 class="title">{{ id === null ? 'New adoption listing' : 'Edit listing' }}</h2>
 
 @if (!authApi.currentUser()) {
   <p>
@@ -12,15 +12,15 @@
   <p class="error">Only the listing's owner can change it.</p>
 } @else {
   @if (form(); as f) {
-    <form (ngSubmit)="save()">
-      <p>
-        Pet name <span class="error">*</span>: <input name="petName" [(ngModel)]="f.petName" />
+    <form class="fields" (ngSubmit)="save()">
+      <label>
+        Pet name <span class="error">*</span> <input name="petName" [(ngModel)]="f.petName" />
         @if (missing(f.petName)) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      <p>
-        Type <span class="error">*</span>:
+      </label>
+      <label>
+        Type <span class="error">*</span>
         <select name="species" [(ngModel)]="f.species">
           <option [ngValue]="null">Choose...</option>
           <option value="Dog">Dog</option>
@@ -32,18 +32,18 @@
         @if (missing(f.species)) {
           <span class="error">This field is required.</span>
         }
-      </p>
+      </label>
       @if (f.species === 'Other') {
-        <p>
+        <label class="wide">
           Which animal? <span class="error">*</span> <input name="otherSpecies" [(ngModel)]="f.otherSpecies" />
           @if (missing(f.otherSpecies)) {
             <span class="error">This field is required.</span>
           }
-        </p>
+        </label>
       }
-      <p>Breed (optional): <input name="breed" [(ngModel)]="f.breed" /></p>
-      <p>
-        Sex <span class="error">*</span>:
+      <label>Breed (optional) <input name="breed" [(ngModel)]="f.breed" /></label>
+      <label>
+        Sex <span class="error">*</span>
         <select name="sex" [(ngModel)]="f.sex">
           <option [ngValue]="null">Choose...</option>
           <option value="Male">Male</option>
@@ -53,9 +53,9 @@
         @if (missing(f.sex)) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      <p>
-        Age group <span class="error">*</span>:
+      </label>
+      <label>
+        Age group <span class="error">*</span>
         <select name="ageGroup" [(ngModel)]="f.ageGroup">
           <option [ngValue]="null">Choose...</option>
           <option value="Baby">Baby</option>
@@ -66,38 +66,40 @@
         @if (missing(f.ageGroup)) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      <p>Exact age (optional): <input name="age" placeholder="1 year 2 months" [(ngModel)]="f.age" /></p>
-      <p>
-        <label>Description (optional): <textarea name="description" rows="4" [(ngModel)]="f.description"></textarea></label>
-      </p>
-      <p>
-        <label>Diet <span class="error">*</span>: <textarea name="diet" rows="2" [(ngModel)]="f.diet"></textarea></label>
+      </label>
+      <label>Exact age (optional) <input name="age" placeholder="1 year 2 months" [(ngModel)]="f.age" /></label>
+      <label class="wide">
+        Description (optional) <textarea name="description" rows="4" [(ngModel)]="f.description"></textarea>
+      </label>
+      <label class="wide">
+        Diet <span class="error">*</span> <textarea name="diet" rows="2" [(ngModel)]="f.diet"></textarea>
         @if (missing(f.diet)) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      <p><label>Extra info (optional): <textarea name="extraInfo" rows="2" [(ngModel)]="f.extraInfo"></textarea></label></p>
-      <p>
-        Photo links <span class="error">*</span>:
+      </label>
+      <label class="wide">Extra info (optional) <textarea name="extraInfo" rows="2" [(ngModel)]="f.extraInfo"></textarea></label>
+      <div class="photos wide">
+        <b>Photo links <span class="error">*</span></b>
+        @for (link of photoLinks; track $index) {
+          <div class="photo-row">
+            <div class="photo-link">
+              <input [name]="'photoLink' + $index" [attr.aria-label]="'Photo link ' + ($index + 1)" [(ngModel)]="photoLinks[$index]" />
+              <!-- type="button" keeps these buttons from saving the form, which is what buttons inside a form do by default -->
+              <button type="button" [attr.aria-label]="$index === 0 ? 'Clear photo link' : 'Remove photo link'" (click)="removePhoto($index)">✕</button>
+            </div>
+            <button type="button" aria-label="Move photo up" [disabled]="$first" (click)="movePhoto($index, -1)">↑</button>
+            <button type="button" aria-label="Move photo down" [disabled]="$last" (click)="movePhoto($index, 1)">↓</button>
+          </div>
+        }
         @if (missing(photoLinks.join(''))) {
           <span class="error">This field is required.</span>
         }
-      </p>
-      @for (link of photoLinks; track $index) {
-        <div class="photo-row">
-          <div class="photo-link">
-            <input [name]="'photoLink' + $index" [attr.aria-label]="'Photo link ' + ($index + 1)" [(ngModel)]="photoLinks[$index]" />
-            <!-- type="button" keeps these buttons from saving the form, which is what buttons inside a form do by default -->
-            <button type="button" [attr.aria-label]="$index === 0 ? 'Clear photo link' : 'Remove photo link'" (click)="removePhoto($index)">✕</button>
-          </div>
-          <button type="button" aria-label="Move photo up" [disabled]="$first" (click)="movePhoto($index, -1)">↑</button>
-          <button type="button" aria-label="Move photo down" [disabled]="$last" (click)="movePhoto($index, 1)">↓</button>
-        </div>
-      }
-      <p><button type="button" (click)="addPhoto()">Click to add another photo (+)</button></p>
-      <button type="submit">Save</button>
-      <button type="button" routerLink="/listings" queryParamsHandling="preserve">Cancel</button>
+        <button type="button" (click)="addPhoto()">Click to add another photo (+)</button>
+      </div>
+      <div class="buttons wide">
+        <button class="primary" type="submit">Save</button>
+        <button type="button" routerLink="/listings" queryParamsHandling="preserve">Cancel</button>
+      </div>
     </form>
   } @else if (!error()) {
     <p>Loading...</p>

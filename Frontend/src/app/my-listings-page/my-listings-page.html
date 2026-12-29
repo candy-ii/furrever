@@ -1,5 +1,4 @@
-<button [routerLink]="['/profile', id]">← Back to profile</button>
-<h2>Review My Pet Listings</h2>
+<h2 class="title">Review My Pet Listings</h2>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your listings.</p>
@@ -11,23 +10,26 @@
   }
   @if (listings() && applications()) {
     @for (listing of listings(); track listing.id) {
-      <section class="listing">
+      <section class="listing" [class.adopted]="listing.status === 'Adopted'">
         <div class="header">
           <h3>
-            <a [routerLink]="['/listings', listing.id]">{{ listing.petName }}</a>
-            {{ listing.status === 'Adopted' ? '(Adopted)' : '' }}
+            <a [routerLink]="['/listings', listing.id]">
+              <img [src]="listing.photoUrls[0]" alt="" />
+              {{ listing.petName }}{{ listing.status === 'Adopted' ? ' (Adopted)' : '' }}
+            </a>
           </h3>
           <div class="buttons">
             <button (click)="toggleStatus(listing)">
               {{ listing.status === 'Available' ? 'Mark as Adopted' : 'Mark as Available' }}
             </button>
-            <button [routerLink]="['/listings', listing.id, 'edit']">Edit Listing</button>
-            <button (click)="deleteListing(listing)">Delete Listing</button>
+            <button [routerLink]="['/listings', listing.id, 'edit']">Edit</button>
+            <button class="delete" (click)="deleteListing(listing)">Delete</button>
           </div>
         </div>
         @for (a of applicationsFor(listing.id); track a.id) {
           <hr />
-          <a class="applicant" [routerLink]="['applications', a.id]">
+          <!-- null turns the link off, since the grey rows of adopted pets aren't there to be clicked -->
+          <a class="applicant" [routerLink]="listing.status === 'Adopted' ? null : ['applications', a.id]">
             <span class="picture">
               @if (a.profilePictureUrl) {
                 <img [src]="a.profilePictureUrl" alt="" />
@@ -38,7 +40,11 @@
               <br />
               <small>Applied at {{ a.createdAt | date: 'shortTime' }}, {{ a.createdAt | date: 'd MMM y' }}.</small>
             </span>
-            <span class="status">{{ a.status }}</span>
+            <span class="status" [class.approved]="a.status === 'Approved'">{{ a.status }}</span>
+            <!-- looks like a button, but the whole row is the link that opens the popup, where the owner approves or rejects -->
+            @if (listing.status !== 'Adopted') {
+              <span class="review" [class.primary]="a.status === 'Pending'">{{ a.status === 'Pending' ? 'Review' : 'View' }}</span>
+            }
           </a>
         } @empty {
           <hr />

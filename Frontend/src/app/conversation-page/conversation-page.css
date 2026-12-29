@@ -1,47 +1,173 @@
+/* the list of chats on the left and the open one on the right, which fill the height below the header, where :has(.chat)
+   leaves out guests, who only see a text */
+:host:has(.chat) {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr); /* the 0 stops a very long name from making its column wider */
+  height: calc(100dvh - var(--header) - 2 * var(--space));
+  min-height: 240px;
+  padding: 0;
+  overflow: hidden; /* gives the grey background of the messages the round corners of the page */
+}
+
+/* the list, which is in the middle of the page when it is a page of its own, but not here */
+app-inbox-page {
+  margin: 0;
+  padding: 24px 26px;
+  border-right: 2px solid var(--field);
+  overflow-y: auto;
+}
+
+/* the person at the top, the messages in the middle and the box for typing at the bottom */
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* lets the messages scroll instead of making the page taller */
+}
+
+.chat > p {
+  margin: 0;
+  padding: 0 24px 24px;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px; /* as tall as the picture, so that nothing moves when the chat has loaded */
+  padding: 14px 24px;
+}
+
+.who .title {
+  margin: 0;
+  font-size: 30px;
+}
+
+.who a {
+  text-decoration: none;
+}
+
+.who a:hover {
+  text-decoration: underline;
+}
+
+/* the way back to the list, which only screens without room for the list need, see below */
+.back {
+  display: none;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 24px;
+}
+
+/* a round picture, which stays a plain grey circle when the user has none */
+.picture {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* the only part that scrolls, so that the box for typing always stays in view */
 .messages {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  height: 55vh;
-  padding: 12px;
+  min-height: 0;
+  padding: 24px;
   overflow-y: auto;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  background: var(--field) url('/pets.svg');
 }
 
-/* the other person's messages are grey and on the left */
+/* "no messages yet", in the middle */
+.messages p {
+  margin: auto;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: white;
+}
+
+/* the other person's messages are white and on the left */
 .message {
   align-self: flex-start;
-  max-width: 70%;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #eee;
+  max-width: 75%;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: white;
   overflow-wrap: anywhere;
 }
 
-/* the user's own messages are blue and on the right */
-.mine {
-  align-self: flex-end;
-  background: #cfe3ff;
+/* puts the messages next to the box for typing when there are only a few of them */
+.message:first-child {
+  margin-top: auto;
 }
 
 .message small {
   display: block;
-  color: #555;
+  font-size: 12px;
+}
+
+/* the user's own messages are violet and on the right */
+.mine {
+  align-self: flex-end;
+  background: var(--violet);
+}
+
+.mine,
+.mine small {
+  color: white;
 }
 
 form {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  padding: 16px 24px;
 }
 
 form input {
   flex: 1;
-  padding: 8px;
+  min-width: 0; /* lets it shrink on phones */
 }
 
-.error {
-  color: red;
+/* only the open chat when there is no room for both, with an arrow that leads back to the list */
+@media (max-width: 900px) {
+  :host:has(.chat) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  app-inbox-page {
+    display: none;
+  }
+
+  .back {
+    display: block;
+  }
+}
+
+/* less space on phones, with the same 767px as the header */
+@media (max-width: 767px) {
+  .who {
+    gap: 8px;
+    padding: 10px 14px 10px 6px;
+  }
+
+  .who .title {
+    font-size: 24px;
+  }
+
+  .messages {
+    padding: 14px;
+  }
+
+  form {
+    padding: 12px 14px;
+  }
 }

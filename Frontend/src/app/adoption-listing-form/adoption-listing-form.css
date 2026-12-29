@@ -1,38 +1,47 @@
-/* puts each text box on its own line below its label, shrinking it to fit on phones */
-textarea {
+:host {
   display: block;
-  box-sizing: border-box;
-  width: 500px;
-  max-width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
 }
 
-/* one photo link box with its up and down buttons to the right, where the gap leaves room for the cross */
+/* the photo links and the button for one more, below each other */
+.photos {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+/* one photo link box with its up and down buttons to the right */
 .photo-row {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 8px;
+  width: 100%;
 }
 
-/* the box itself, which is as wide as the text boxes above and has a small cross on its top right corner */
+/* fades the up button of the first photo and the down button of the last one, which have nowhere to go */
+.photo-row button:disabled {
+  opacity: 0.4;
+}
+
+/* takes up all the space that the buttons leave, and has a small cross at its right end */
 .photo-link {
   position: relative;
-  width: 500px;
+  flex: 1;
 }
 
 .photo-link input {
-  box-sizing: border-box;
   width: 100%;
+  padding-right: 44px; /* keeps long links from going below the cross */
 }
 
 .photo-link button {
   position: absolute;
-  top: -8px;
-  right: -8px;
-  padding: 0 4px;
-  font-size: 10px;
+  top: 0;
+  right: 0;
+  padding: 11px 14px;
+  background: none;
 }
 
-.error {
-  color: red;
+.photo-link button:hover {
+  color: var(--red);
 }

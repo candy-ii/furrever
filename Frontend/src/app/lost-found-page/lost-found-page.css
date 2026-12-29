@@ -1,37 +1,23 @@
-/* the same width as the listings page */
-.page {
-  max-width: 1000px;
-  margin: 16px auto;
-  padding: 0 16px;
-}
-
-.create {
-  text-align: right;
-}
-
 .bar {
   display: flex;
   gap: 8px;
-  margin: 16px 0;
+  margin-bottom: 28px;
 }
 
 .search {
   flex: 1;
+  min-width: 0; /* lets it shrink on phones */
 }
 
 /* three equal columns of cards, which drops to one column on phones below */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 24px;
 }
 
 .note {
   text-align: center;
-}
-
-.error {
-  color: red;
 }
 
 /* the same 600px as the listings page */

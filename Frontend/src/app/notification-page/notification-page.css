@@ -1,32 +1,71 @@
+:host {
+  display: block;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
 /* the whole row is a link, with the picture on the left and the text on the right */
 .open {
   display: flex;
-  gap: 12px;
-  color: inherit;
+  gap: 14px;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-/* lines the button up with the text, which starts after the 40px picture and the 12px gap */
+.open:hover {
+  text-decoration: underline;
+}
+
+/* notifications that haven't been read yet stand out */
+.unread .open {
+  font-weight: 800;
+}
+
+/* the button looks like a link in the bottom right corner, where the padding only makes it easier to tap on phones */
+.notification {
+  position: relative;
+}
+
 .notification button {
-  margin: 4px 0 0 52px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 10px 0 0 10px;
+  background: none;
+  color: var(--violet);
+  font-size: 14px;
+}
+
+.notification button:hover {
+  text-decoration: underline;
 }
 
 /* a round picture, which stays a plain grey circle when the user has none */
 .picture {
+  position: relative;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: #ccc;
-  overflow: hidden;
+  background: var(--line);
 }
 
 .picture img {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
 }
 
-.error {
-  color: red;
+/* the violet dot on the picture of the unread ones */
+.unread .picture::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--violet);
 }

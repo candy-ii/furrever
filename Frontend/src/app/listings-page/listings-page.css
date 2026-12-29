@@ -1,61 +1,45 @@
-/* lines the button up with the right edge of the search bar and the grid */
-.create {
-  max-width: 1000px;
-  margin: 16px auto 0;
-  padding: 0 16px;
-  text-align: right;
-}
-
 /* three equal columns of cards, which drops to one column on phones below */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  max-width: 1000px;
-  margin: 16px auto;
-  padding: 0 16px;
+  gap: 32px 24px;
 }
 
-/* holds a card and its like button, which sits next to the name but outside the link, so that clicking it doesn't open the pet */
+/* a card with its like button below it, outside the link so that clicking it doesn't open the pet */
 .cell {
-  position: relative;
-}
-
-/* covers the right side of the strip below the photo, which is the bottom 20% of the card */
-.like {
-  position: absolute;
-  right: 12px;
-  bottom: 0;
-  height: 20%;
-  display: flex;
-  align-items: center;
-}
-
-/* a 4:5 card makes its top 80% exactly square, which is where the photo goes */
-.card {
-  aspect-ratio: 4 / 5;
   display: flex;
   flex-direction: column;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  overflow: hidden;
-  color: inherit;
+  gap: 10px;
+  min-width: 0; /* stops a very long name from making its column wider than the others */
+}
+
+/* takes up the height that is left, so that the like buttons in a row line up even when one of the pets has a longer
+   name */
+.card {
+  flex: 1;
+  border-radius: 22px;
   text-decoration: none;
 }
 
-/* object-fit crops the photo to fill its box instead of stretching it */
+/* a square, where object-fit crops the photo to fill it instead of stretching it */
 .photo {
-  height: 80%;
+  display: block;
   width: 100%;
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: var(--field);
   object-fit: cover;
 }
 
 .info {
-  height: 20%;
   display: flex;
-  align-items: center;
-  padding: 0 100px 0 12px; /* the space on the right is for the like button */
-  font-weight: bold;
+  flex-direction: column;
+  padding: 12px 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.card:hover .name {
+  text-decoration: underline;
 }
 
 .note {

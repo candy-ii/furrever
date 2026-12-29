@@ -20,15 +20,18 @@
       @if (message()) {
         <p>{{ message() }}</p>
       } @else if (listing(); as pet) {
-        <!-- "?? 'N/A'" shows N/A whenever an optional field was left empty (null), while description needs "||" since it is saved as empty text instead -->
+        <!-- "?? 'Unknown'" shows Unknown whenever an optional field was left empty (null), while description needs "||"
+             since it is saved as empty text instead -->
         <p><b>Species:</b> {{ pet.otherSpecies ?? pet.species }}</p>
-        <p><b>Breed:</b> {{ pet.breed ?? 'N/A' }}</p>
+        <p><b>Breed:</b> {{ pet.breed ?? 'Unknown' }}</p>
         <p><b>Sex:</b> {{ pet.sex }}</p>
         <p><b>Age group:</b> {{ pet.ageGroup === 'YoungAdult' ? 'Young adult' : pet.ageGroup }}</p>
-        <p><b>Age:</b> {{ pet.age ?? 'N/A' }}</p>
-        <p><b>Description:</b> {{ pet.description || 'N/A' }}</p>
+        <p><b>Age:</b> {{ pet.age ?? 'Unknown' }}</p>
+        <p><b>Description:</b> {{ pet.description || 'No Description.' }}</p>
         <p><b>Diet:</b> {{ pet.diet }}</p>
-        <p><b>Extra info:</b> {{ pet.extraInfo ?? 'N/A' }}</p>
+        @if (pet.extraInfo) {
+          <p><b>Extra info:</b> {{ pet.extraInfo }}</p>
+        }
       } @else {
         <p>Loading...</p>
       }
@@ -37,16 +40,24 @@
     @if (listing(); as pet) {
       <!-- owners get edit and delete instead of apply, since they wouldn't apply for their own pet -->
       <div class="actions">
-        <app-favourite-button class="like" [listing]="pet" [explain]="true" />
+        <app-favourite-button class="like" [listing]="pet" />
         @if (pet.ownerId === authApi.currentUser()?.id) {
           <button [routerLink]="['/listings', pet.id, 'edit']" queryParamsHandling="preserve">Edit</button>
-          <button (click)="deleteListing(pet.id)">Delete</button>
+          <button class="delete" (click)="deleteListing(pet.id)">Delete</button>
         } @else if (authApi.currentUser() && myApplication(); as application) {
           <button (click)="revoke(application.id)">Revoke Application</button>
         } @else if (pet.status === 'Adopted') {
           <button disabled>Adopted</button>
         } @else {
-          <button (click)="apply(pet.id)">Apply</button>
+          <button class="primary" (click)="apply(pet.id)">Apply</button>
+        }
+
+        <!-- what the like button does, which owners don't need, since they don't have the button -->
+        @if (authApi.currentUser() && pet.ownerId !== authApi.currentUser()?.id) {
+          <small>
+            {{ favouriteApi.isFavourite(pet.id) ? "You'll get" : 'Like & follow to get' }} notified on this fur baby's
+            adoption status.
+          </small>
         }
       </div>
     }

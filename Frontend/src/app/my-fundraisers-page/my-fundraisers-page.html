@@ -1,5 +1,4 @@
-<button [routerLink]="['/profile', id]">← Back to profile</button>
-<h2>My Fundraisers</h2>
+<h2 class="title">My Fundraisers</h2>
 
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: router.url }">log in</a> to see your fundraisers.</p>
@@ -15,7 +14,7 @@
         <a class="open" [routerLink]="['/fundraisers', f.id]">
           <img [src]="f.photoUrls[0]" alt="" />
           <span>
-            <b>{{ f.petName }}</b>
+            <b class="name">{{ f.petName }}</b>
             <br />
             <progress [value]="f.amountRaised" [max]="f.goalAmount"></progress>
             <small> {{ percentOf(f) }}%</small>
@@ -31,7 +30,7 @@
           }
           <!-- fundraisers that received donations are kept as records, so they can only be closed -->
           @if (f.amountRaised === 0) {
-            <button (click)="delete(f.id)">Delete</button>
+            <button class="delete" (click)="delete(f.id)">Delete</button>
           }
         </div>
       </div>

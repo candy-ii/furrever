@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthApi, Profile, PublicProfile, errorMessage } from '../auth-api';
 
+// the page for /profile/:id, which shows the full profile when it is your own, and the public one when it is someone else's
 @Component({
   imports: [RouterLink],
   selector: 'app-user-profile',

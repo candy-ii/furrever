@@ -1,5 +1,5 @@
-<button aria-label="Chats" [attr.aria-expanded]="open()" (click)="toggle()">
-  💬
+<button class="toggle" aria-label="Chats" [attr.aria-expanded]="open()" (click)="toggle()">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z" /></svg>
   @if (messageApi.unreadCount() > 0) {
     <span class="badge">{{ messageApi.unreadCount() }}</span>
   }
@@ -30,6 +30,6 @@
     } @else if (!messageApi.error()) {
       <p>Loading...</p>
     }
-    <a routerLink="/messages" (click)="open.set(false)">View all Chats</a>
+    <a class="all" routerLink="/messages" (click)="open.set(false)">View all Chats</a>
   </div>
 }

@@ -1,89 +1,92 @@
-<!-- waits for the form, since the profile's id is only known once the profile has loaded -->
-@if (form()) {
-  <button [routerLink]="['/profile', myId]">← Back to profile</button>
-}
-<h2>Edit profile</h2>
+<button class="back" (click)="location.back()">← Back</button>
+<h2 class="title">Edit profile</h2>
 
 @if (notLoggedIn()) {
   <p>Please <a routerLink="/login">log in</a> to edit your profile.</p>
 } @else if (form(); as f) {
   <!-- section 1: profile info -->
   <h3>Profile info</h3>
-  <form (ngSubmit)="saveInfo()">
-    <p>
-      Email: <input name="email" type="email" [(ngModel)]="f.email" />
+  <form class="fields" (ngSubmit)="saveInfo()">
+    <label class="wide">
+      Email <input name="email" type="email" [(ngModel)]="f.email" />
       @if (missing(f.email)) {
         <span class="error">This field is required.</span>
       }
-    </p>
-    <p>
-      First name: <input name="firstName" [(ngModel)]="f.firstName" />
+    </label>
+    <label>
+      First name <input name="firstName" [(ngModel)]="f.firstName" />
       @if (missing(f.firstName)) {
         <span class="error">This field is required.</span>
       }
-    </p>
-    <p>
-      Last name: <input name="lastName" [(ngModel)]="f.lastName" />
+    </label>
+    <label>
+      Last name <input name="lastName" [(ngModel)]="f.lastName" />
       @if (missing(f.lastName)) {
         <span class="error">This field is required.</span>
       }
-    </p>
-    <p>
-      Date of birth: <input name="dateOfBirth" type="date" [(ngModel)]="f.dateOfBirth" />
+    </label>
+    <label>
+      Date of birth <input name="dateOfBirth" type="date" [(ngModel)]="f.dateOfBirth" />
       @if (missing(f.dateOfBirth)) {
         <span class="error">This field is required.</span>
       }
-    </p>
-    <p>
-      City: <input name="city" [(ngModel)]="f.city" />
+    </label>
+    <label>
+      City <input name="city" [(ngModel)]="f.city" />
       @if (missing(f.city)) {
         <span class="error">This field is required.</span>
       }
-    </p>
-    <p>
-      State: <input name="state" [(ngModel)]="f.state" />
+    </label>
+    <label>
+      State <input name="state" [(ngModel)]="f.state" />
       @if (missing(f.state)) {
         <span class="error">This field is required.</span>
       }
-    </p>
-    <p>
-      Country: <input name="country" [(ngModel)]="f.country" />
+    </label>
+    <label>
+      Country <input name="country" [(ngModel)]="f.country" />
       @if (missing(f.country)) {
         <span class="error">This field is required.</span>
       }
-    </p>
-    <p>Address: <input name="address" [(ngModel)]="f.address" /></p>
-    <p>Profile picture URL: <input name="profilePictureUrl" [(ngModel)]="f.profilePictureUrl" /></p>
-    <p>Number of animals: <input name="numberOfAnimals" type="number" min="0" [(ngModel)]="f.numberOfAnimals" /></p>
-    <p>Animal types (comma separated): <input name="animalTypes" [(ngModel)]="animalTypesText" /></p>
-    <p><label><input name="lookingToAdopt" type="checkbox" [(ngModel)]="f.lookingToAdopt" /> Looking to adopt</label></p>
-    <p>
-      Who can see my profile:
+    </label>
+    <label>Address <input name="address" [(ngModel)]="f.address" /></label>
+    <label>Profile picture URL <input name="profilePictureUrl" [(ngModel)]="f.profilePictureUrl" /></label>
+    <label>Number of animals <input name="numberOfAnimals" type="number" min="0" [(ngModel)]="f.numberOfAnimals" /></label>
+    <label>Animal types (comma separated) <input name="animalTypes" [(ngModel)]="animalTypesText" /></label>
+    <label class="wide"><input name="lookingToAdopt" type="checkbox" [(ngModel)]="f.lookingToAdopt" /> Looking to adopt</label>
+    <label class="wide">
+      Who can see my profile
       <select name="visibility" [(ngModel)]="f.visibility">
-        <option value="AppliedListingsOnly">Only approved Applicants for a Pet</option>
+        <option value="AppliedListingsOnly">Only approved Applicants and Listing Owners</option>
         <option value="AllUsers">All users</option>
       </select>
-      <br />
-      <small>
-        Your email, address, city and state are never shown on your profile. When you apply for a pet, its owner sees the
-        details listed on the application, whichever option you choose. When an application is approved, the owner and
-        the applicant can see each other's profiles and contact each other, regardless of this setting.
-      </small>
-    </p>
-    <p>Current password (only needed if you change your email): <input name="currentPassword" type="password" [(ngModel)]="f.currentPassword" /></p>
-    <button type="submit">Save</button>
-    <a [routerLink]="['/profile', myId]">Cancel</a>
+    </label>
+    <small class="wide">
+      Your email, address, city and state are never shown on your profile. When you apply for a pet, its owner sees the
+      details listed on the application, whichever option you choose. When an application is approved, the owner and
+      the applicant can see each other's profiles and contact each other, regardless of this setting.
+    </small>
+    <label class="wide">Current password (only needed if you change your email) <input name="currentPassword" type="password" [(ngModel)]="f.currentPassword" /></label>
+    <div class="buttons wide">
+      <button class="primary" type="submit">Save</button>
+      <button type="button" (click)="location.back()">Cancel</button>
+    </div>
   </form>
+  @if (infoMessage()) {
+    <p>{{ infoMessage() }}</p>
+  }
   @if (infoError()) {
     <p class="error">{{ infoError() }}</p>
   }
 
   <!-- section 2: password -->
   <h3>Change password</h3>
-  <form (ngSubmit)="changePassword()">
-    <p>Current password: <input name="currentPassword" type="password" [(ngModel)]="passwordForm.currentPassword" /></p>
-    <p>New password (8+ characters): <input name="newPassword" type="password" [(ngModel)]="passwordForm.newPassword" /></p>
-    <button type="submit">Change password</button>
+  <form class="fields" (ngSubmit)="changePassword()">
+    <label>Current password <input name="currentPassword" type="password" [(ngModel)]="passwordForm.currentPassword" /></label>
+    <label>New password (8+ characters) <input name="newPassword" type="password" [(ngModel)]="passwordForm.newPassword" /></label>
+    <div class="buttons wide">
+      <button class="primary" type="submit">Change password</button>
+    </div>
   </form>
   @if (passwordMessage()) {
     <p>{{ passwordMessage() }}</p>
@@ -94,9 +97,11 @@
 
   <!-- section 3: delete account -->
   <h3>Delete account</h3>
-  <form (ngSubmit)="deleteAccount()">
-    <p>Current password: <input name="deletePassword" type="password" [(ngModel)]="deletePassword" /></p>
-    <button type="submit">Delete my account</button>
+  <form class="fields" (ngSubmit)="deleteAccount()">
+    <label>Current password <input name="deletePassword" type="password" [(ngModel)]="deletePassword" /></label>
+    <div class="buttons wide">
+      <button class="delete" type="submit">Delete my account</button>
+    </div>
   </form>
   @if (deleteError()) {
     <p class="error">{{ deleteError() }}</p>

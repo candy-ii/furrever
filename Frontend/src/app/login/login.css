@@ -1,3 +1,10 @@
-.error {
-  color: red;
+:host {
+  display: block;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* one box per row instead of the usual two, since there are only two boxes */
+.fields {
+  grid-template-columns: 1fr;
 }

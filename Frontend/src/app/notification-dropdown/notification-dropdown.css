@@ -1,17 +1,29 @@
 /* lets the box position itself from the bell */
 :host {
-  display: inline-block;
   position: relative;
+}
+
+/* a round button with only the drawing, and the number on its top right corner */
+.toggle {
+  position: relative;
+  display: block;
+  padding: 11px;
+  border-radius: 50%;
 }
 
 /* the number of unread notifications, which is hidden when there are none */
 .badge {
-  background: #d32f2f;
-  color: #fff;
-  border-radius: 999px;
-  padding: 0.1rem 0.45rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 9px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--red);
+  color: white;
+  font-size: 11px;
+  line-height: 19px;
+  text-align: center;
 }
 
 /* floats over the page below the bell, and scrolls when there are many notifications */
@@ -20,14 +32,15 @@
   right: 0;
   z-index: 10;
   box-sizing: border-box;
-  width: 300px;
-  max-height: 60vh;
-  margin-top: 8px;
-  padding: 12px;
+  width: 370px;
+  max-height: 75vh;
+  margin-top: 22px;
+  padding: 18px 18px 0;
   overflow-y: auto;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  border-radius: 18px;
   background: white;
+  box-shadow: 0 8px 30px rgb(36 28 63 / 25%);
+  font-weight: 400;
 }
 
 /* centres the box on phones instead, since it would go past the left edge of the screen from the bell */
@@ -38,39 +51,84 @@
 
   .box {
     left: 0;
+    max-width: 94%;
     margin: 8px auto 0;
   }
+}
+
+/* the link to all the notifications, where sticky keeps it at the bottom of the box while the rest scrolls behind it */
+.all {
+  position: sticky;
+  bottom: 0;
+  display: block;
+  margin-top: 12px;
+  padding: 12px 0 18px;
+  border-top: 2px solid var(--field);
+  background: white;
+  font-weight: 800;
+  text-align: center;
 }
 
 /* the whole row is a link, with the picture on the left and the text on the right */
 .open {
   display: flex;
   gap: 12px;
-  color: inherit;
+  line-height: 1.35;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-/* lines the button up with the text, which starts after the 40px picture and the 12px gap */
+/* notifications that haven't been read yet stand out */
+.unread .open {
+  font-weight: 800;
+}
+
+/* the button looks like a link in the bottom right corner, where the padding only makes it easier to tap on phones */
+.notification {
+  position: relative;
+}
+
 .notification button {
-  margin: 4px 0 0 52px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 10px 0 0 10px;
+  background: none;
+  color: var(--violet);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.notification button:hover {
+  text-decoration: underline;
 }
 
 /* a round picture, which stays a plain grey circle when the user has none */
 .picture {
+  position: relative;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #ccc;
-  overflow: hidden;
+  background: var(--line);
 }
 
 .picture img {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
 }
 
-.error {
-  color: red;
+/* the violet dot on the picture of the unread ones */
+.unread .picture::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--violet);
 }

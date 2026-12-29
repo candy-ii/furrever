@@ -1,12 +1,12 @@
 /* the same size for every pet, with no padding so that the content reaches the edges */
 .popup {
-  width: 900px;
-  max-width: 90vw;
-  height: 500px;
+  width: 940px;
+  max-width: 92vw;
+  height: 540px;
   max-height: 90vh;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: 26px;
   overflow: hidden;
 }
 
@@ -22,37 +22,37 @@
     'photos actions';
 }
 
+/* the space on the right is for the close button */
 .header {
   grid-area: header;
   position: relative;
-  padding: 12px 48px;
-  text-align: center;
+  padding: 26px 76px 8px 30px;
 }
 
 .header h2 {
   margin: 0;
-  min-height: 1.2em; /* keeps the row's height while the name is still loading */
+  min-height: 1.1em; /* keeps the row's height while the name is still loading */
+  font-size: 42px;
+  overflow-wrap: anywhere;
 }
 
 .close {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  border: none;
-  background: none;
-  font-size: 18px;
-  cursor: pointer;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .photos {
   grid-area: photos;
   position: relative;
-  background: black;
+  background: var(--sun);
 }
 
-/* contain shows the whole photo without cropping it, leaving the black background in the unused space */
+/* contain shows the whole photo without cropping it, leaving the yellow background in the unused space */
 .photos img {
   position: absolute;
   width: 100%;
@@ -64,49 +64,73 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border: none;
+  width: 42px;
+  height: 42px;
+  padding: 0 0 4px; /* the arrows sit a little low in this typeface, which this makes up for */
   border-radius: 50%;
-  background: rgb(128 128 128 / 60%);
-  color: white;
-  font-size: 20px;
+  background: white;
+  font-size: 26px;
   line-height: 1;
-  cursor: pointer;
+}
+
+.arrow:hover {
+  background: var(--line);
 }
 
 .left {
-  left: 8px;
+  left: 10px;
 }
 
 .right {
-  right: 8px;
+  right: 10px;
 }
 
 /* the only part that scrolls, so that everything else always stays in view */
 .details {
   grid-area: details;
   overflow-y: auto;
-  padding: 0 16px;
+  padding: 0 30px;
+  overflow-wrap: anywhere;
 }
 
-/* the buttons share the row equally, so a single one takes up all of it */
+.details p {
+  margin: 10px 0;
+}
+
+/* the buttons share the row without looking at their text, so that their widths stay the same when it changes */
 .actions {
   grid-area: actions;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 16px;
+  gap: 10px;
+  padding: 14px 30px 26px;
 }
 
-/* a row of its own above the other buttons, which is empty for the owner */
-.like {
+.actions > * {
+  flex: 1;
+}
+
+/* wide enough for "Like & follow" on one line, so that its width stays the same when the text changes */
+.actions .like {
+  display: grid; /* makes the button as tall as the one beside it, when that one needs two lines */
+  min-width: 11em;
+}
+
+/* the line below the buttons, in a row of its own */
+.actions small {
   flex: 1 0 100%;
 }
 
-.actions button {
-  flex: 1;
-  padding: 8px;
+/* the owner has no like button, and without this it would still leave a gap before the other buttons */
+.actions .like:empty {
+  display: none;
+}
+
+/* always leaves room for two lines, or the buttons would move when the text gets shorter */
+@media (max-width: 1000px) {
+  .actions small {
+    min-height: 3em;
+  }
 }
 
 /* the same 600px as the listings page, where the popup fills the whole screen and stacks its parts */
@@ -121,11 +145,31 @@
 
   .content {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 40vh 1fr auto;
+    grid-template-rows: auto 30vh 1fr auto;
     grid-template-areas:
       'header'
       'photos'
       'details'
       'actions';
+  }
+
+  .header {
+    padding: 18px 76px 12px 20px;
+  }
+
+  .header h2 {
+    font-size: 34px;
+  }
+
+  .close {
+    top: 16px;
+  }
+
+  .details {
+    padding: 8px 20px;
+  }
+
+  .actions {
+    padding: 12px 20px 20px;
   }
 }

@@ -2,19 +2,20 @@
 .fundraiser {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 70vh;
-  margin-top: 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  align-items: start;
+  gap: 40px;
+}
+
+/* a square with the arrows on top of it */
+.photos {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: var(--sun);
   overflow: hidden;
 }
 
-.photos {
-  position: relative;
-  background: black;
-}
-
-/* contain shows the whole photo without cropping it, leaving the black background in the unused space */
+/* contain shows the whole photo without cropping it, leaving the yellow background in the unused space */
 .photos img {
   position: absolute;
   width: 100%;
@@ -26,70 +27,76 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border: none;
+  width: 42px;
+  height: 42px;
+  padding: 0 0 4px; /* the arrows sit a little low in this typeface, which this makes up for */
   border-radius: 50%;
-  background: rgb(128 128 128 / 60%);
-  color: white;
-  font-size: 20px;
+  background: white;
+  font-size: 26px;
   line-height: 1;
-  cursor: pointer;
+}
+
+.arrow:hover {
+  background: var(--line);
 }
 
 .left {
-  left: 8px;
+  left: 10px;
 }
 
 .right {
-  right: 8px;
+  right: 10px;
 }
 
 .details {
   min-width: 0;
-  padding: 0 32px 16px;
+  overflow-wrap: anywhere;
+}
+
+.details .title {
+  margin-bottom: 4px;
 }
 
 progress {
-  width: 100%;
-  margin-top: 16px;
+  margin-top: 24px;
 }
 
 .donate {
   width: 100%;
-  padding: 8px;
 }
 
 /* the buttons share the row equally, so a single one takes up all of it */
 .actions {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .actions button {
   flex: 1;
-  padding: 8px;
 }
 
-/* keeps the line breaks that the creator typed, and breaks up very long words */
+/* keeps the line breaks that the creator typed */
 .description {
+  margin: 24px 0;
   white-space: pre-line;
-  overflow-wrap: anywhere;
+}
+
+h3 {
+  margin: 32px 0 14px;
+  font-size: 28px;
 }
 
 .donation {
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
+  margin-bottom: 10px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--field);
 }
 
 /* stacks the photos above the text on phones, using the same 600px as the listings page */
 @media (max-width: 600px) {
   .fundraiser {
     grid-template-columns: 1fr;
-    grid-template-rows: 40vh auto;
-  }
-
-  .details {
-    padding: 0 16px 16px;
+    gap: 20px;
   }
 }

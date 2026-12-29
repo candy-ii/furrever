@@ -8,7 +8,7 @@
     <div class="filters">
       @for (group of groups; track group.name) {
         <p>
-          <b>{{ group.label }}:</b>
+          <b>{{ group.label }}</b>
           <label><input type="radio" [name]="group.name" value="" [(ngModel)]="values[group.name]" /> Any</label>
           @for (option of group.options; track option) {
             <label>
@@ -20,7 +20,7 @@
       }
       <div class="buttons">
         <button type="button" (click)="reset()">Reset Filters</button>
-        <button type="submit">Filter Results</button>
+        <button class="primary" type="submit">Filter Results</button>
       </div>
     </div>
   }

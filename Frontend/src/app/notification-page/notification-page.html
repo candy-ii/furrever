@@ -1,4 +1,4 @@
-<h2>Notifications</h2>
+<h2 class="title">Notifications</h2>
 @if (!authApi.currentUser()) {
   <p>Please <a routerLink="/login" [queryParams]="{ returnUrl: '/user/notifications' }">log in</a> to see your notifications.</p>
 } @else {
@@ -10,7 +10,7 @@
       <p><button (click)="notificationApi.markAllAsRead()">Mark all as read</button></p>
     }
     @for (n of list; track n.id) {
-      <div class="notification">
+      <div class="notification" [class.unread]="!n.isRead">
         <a class="open" [routerLink]="n.link">
           <span class="picture">
             @if (n.actorPictureUrl) {
@@ -20,7 +20,7 @@
           <span>
             {{ n.description }}
             <br />
-            <small>{{ n.createdAt | date: 'medium' }}</small>
+            <small>{{ n.createdAt | date: 'd MMM, h:mm a' }}</small>
           </span>
         </a>
         <!-- the button is outside the link, so that clicking it doesn't open the page too -->

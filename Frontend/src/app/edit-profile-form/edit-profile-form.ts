@@ -1,7 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthApi, ProfileUpdate, errorMessage } from '../auth-api';
+import { AuthApi, Profile, ProfileUpdate, errorMessage } from '../auth-api';
 
 @Component({
   imports: [FormsModule, RouterLink],
@@ -12,13 +13,14 @@ import { AuthApi, ProfileUpdate, errorMessage } from '../auth-api';
 export class EditProfileForm implements OnInit {
   private readonly authApi = inject(AuthApi);
   private readonly router = inject(Router);
+  protected readonly location = inject(Location); // goes back to the page that was open before this one
 
   protected readonly notLoggedIn = signal(false);
 
   // section 1: profile info, which starts as null until the current profile has loaded
   protected readonly form = signal<ProfileUpdate | null>(null);
-  protected myId = 0; // used by the cancel link to go back to your own profile
   protected animalTypesText = ''; // typed as "Dog, Cat" and turned into a list when saving
+  protected readonly infoMessage = signal('');
   protected readonly infoError = signal('');
   protected readonly triedToSave = signal(false); // keeps the form from showing errors before save is clicked
 
@@ -31,16 +33,17 @@ export class EditProfileForm implements OnInit {
   protected deletePassword = '';
   protected readonly deleteError = signal('');
 
-  // fills the form with the current profile, so that the user only changes what they want to
   ngOnInit() {
     this.authApi.getProfile().subscribe({
-      next: (p) => {
-        this.myId = p.id;
-        this.animalTypesText = p.animalTypes.join(', ');
-        this.form.set({ ...p, currentPassword: '' });
-      },
+      next: (p) => this.fillForm(p),
       error: (err) => (err.status === 401 ? this.notLoggedIn.set(true) : this.infoError.set(errorMessage(err))),
     });
+  }
+
+  // fills the form with the current profile, so that the user only changes what they want to
+  private fillForm(p: Profile) {
+    this.animalTypesText = p.animalTypes.join(', ');
+    this.form.set({ ...p, currentPassword: '' });
   }
 
   // whether to show "This field is required." next to a field
@@ -50,6 +53,7 @@ export class EditProfileForm implements OnInit {
 
   saveInfo() {
     this.triedToSave.set(true);
+    this.infoMessage.set('');
     this.infoError.set('');
 
     const form = this.form()!;
@@ -64,7 +68,10 @@ export class EditProfileForm implements OnInit {
         .filter((type) => type !== ''),
     };
     this.authApi.updateProfile(data).subscribe({
-      next: (p) => this.router.navigate(['/profile', p.id]),
+      next: (p) => {
+        this.fillForm(p); // also empties the password box
+        this.infoMessage.set('Profile saved.');
+      },
       error: (err) => this.infoError.set(errorMessage(err)),
     });
   }

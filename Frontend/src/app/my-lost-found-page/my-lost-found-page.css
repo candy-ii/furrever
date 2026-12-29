@@ -1,22 +1,27 @@
-/* the pet on the left and the buttons on the right */
+:host {
+  display: block;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* the pet on the left and the buttons on the right, which move below it when there is no room */
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 12px 16px;
 }
 
 .row img {
-  width: 64px;
-  height: 64px;
-  border-radius: 8px;
+  width: 80px;
+  height: 80px;
+  border-radius: 14px;
   object-fit: cover;
 }
 
 /* takes up all the free space, which pushes the buttons to the right */
 .info {
-  flex: 1;
-}
-
-.error {
-  color: red;
+  flex: 1 1 200px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }

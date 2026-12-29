@@ -1,12 +1,9 @@
 <!-- hidden from the owner, who can't favourite their own pet -->
 @if (listing().ownerId !== authApi.currentUser()?.id) {
-  <button (click)="click()">
-    @if (favouriteApi.isFavourite(listing().id)) {
-      ❤️ Liked
-    } @else if (explain() && authApi.currentUser()) {
-      🤍 Like to get notified on this fur baby's adoption status.
-    } @else {
-      🤍 Like
-    }
+  <button [class.liked]="favouriteApi.isFavourite(listing().id)" (click)="click()">
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M12 20.5C5 15.5 3 12 3 8.8a4.8 4.8 0 0 1 9-2.4 4.8 4.8 0 0 1 9 2.4c0 3.2-2 6.7-9 11.7z" />
+    </svg>
+    {{ favouriteApi.isFavourite(listing().id) ? 'Following' : 'Like & follow' }}
   </button>
 }
